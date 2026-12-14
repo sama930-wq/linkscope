@@ -34,9 +34,9 @@ export function Intro() {
   function finish() {
     setPhase("leaving");
     document.body.classList.remove("intro-lock");
-    // Mark this document as "intro already shown" only after the exit
-    // animation. A full reload creates a fresh document, so the intro plays
-    // again on refresh — while a soft navigation away and back stays quiet.
+    // Remember that the visitor has seen the intro for this tab session.
+    // A refresh should not replay it; the footer replay action can reset it.
+    try { sessionStorage.setItem("ls-intro-seen", "1"); } catch {}
     timers.current.push(
       window.setTimeout(() => {
         document.documentElement.classList.add("intro-skip");
@@ -55,6 +55,7 @@ export function Intro() {
     if (typeof window === "undefined") return;
 
     const onReplay = () => {
+      try { sessionStorage.removeItem("ls-intro-seen"); } catch {}
       document.documentElement.classList.remove("intro-skip");
       document.documentElement.classList.add("intro-run");
       document.body.classList.add("intro-lock");
@@ -74,7 +75,6 @@ export function Intro() {
     try {
       suppress = sessionStorage.getItem("ls-intro-suppress") === "1";
       sessionStorage.removeItem("ls-intro-suppress");
-      sessionStorage.removeItem("ls-intro-seen");
     } catch {}
     if (document.cookie.indexOf("ls-intro-seen=") !== -1) {
       document.cookie = "ls-intro-seen=; path=/; max-age=0; samesite=lax";
@@ -191,10 +191,10 @@ export function Intro() {
           <i />
         </div>
         <div className="intro-tag">{t("intro_tagline")}</div>
+        <button type="button" className="intro-skip-btn" onClick={skip}>
+          {t("intro_skip")}
+        </button>
       </div>
-      <button type="button" className="intro-skip-btn" onClick={skip}>
-        {t("intro_skip")}
-      </button>
     </div>
   );
 }
