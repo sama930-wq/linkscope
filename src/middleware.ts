@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
-import { getToken } from "next-auth/jwt";
+import NextAuth from "next-auth";
+import authConfig from "@/lib/auth.config";
 
-export async function middleware(req: NextRequest) {
+const { auth } = NextAuth(authConfig);
+
+export default auth((req) => {
   const { pathname } = req.nextUrl;
-  const token = await getToken({ req, secret: process.env.AUTH_SECRET });
-  const isAuth = !!token;
+  const isAuth = !!req.auth;
   const isAuthPage = ["/login", "/register", "/forgot-password"].some((p) => pathname.startsWith(p));
   const isProtected = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
-  const isAdmin = pathname.startsWith("/admin");
 
   if (isProtected && !isAuth) {
     const url = new URL("/login", req.url);
@@ -18,11 +18,11 @@ export async function middleware(req: NextRequest) {
   if (isAuthPage && isAuth) {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
-  if (isAdmin && token?.role !== "ADMIN") {
+  if (pathname.startsWith("/admin") && req.auth?.user?.role !== "ADMIN") {
     return NextResponse.redirect(new URL("/dashboard", req.url));
   }
   return NextResponse.next();
-}
+});
 
 export const config = {
   matcher: ["/dashboard/:path*", "/admin/:path*", "/login", "/register", "/forgot-password"],
