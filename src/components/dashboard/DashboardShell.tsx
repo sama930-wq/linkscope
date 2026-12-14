@@ -21,6 +21,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isAdmin = (session?.user as any)?.role === "ADMIN";
   const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
+  function handleSignOut() {
+    // Going back to the landing page after signing out is not a fresh visit,
+    // so tell the next document to skip the intro once.
+    try {
+      sessionStorage.setItem("ls-intro-suppress", "1");
+    } catch {}
+    signOut({ callbackUrl: "/" });
+  }
+
   return (
     <div dir={dir} className="app-shell" style={{ minHeight: "100vh", display: "grid", gridTemplateColumns: "270px 1fr", background: "var(--bg)" }}>
       <aside className="desktop-sidebar" style={{ borderInlineEnd: "1px solid var(--border)", padding: 22, background: "var(--card)", display: "flex", flexDirection: "column", gap: 8, position: "sticky", top: 0, height: "100vh" }}>
@@ -59,7 +68,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               <div style={{ color: "var(--muted)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{session?.user?.email}</div>
             </div>
           </div>
-          <button onClick={() => signOut({ callbackUrl: "/" })} className="btn btn-secondary" style={{ width: "100%", padding: "10px 12px" }}>{t("sign_out")}</button>
+          <button onClick={handleSignOut} className="btn btn-secondary" style={{ width: "100%", padding: "10px 12px" }}>{t("sign_out")}</button>
         </div>
       </aside>
 

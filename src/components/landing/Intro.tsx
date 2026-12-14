@@ -12,8 +12,12 @@ const TYPE_STEP_MS = 95;
 
 /**
  * Cinematic opening for the landing page.
- * Plays once per browser session, respects reduced-motion, and can be
- * replayed from the footer via the `ls:replay-intro` window event.
+ *
+ * Plays on a genuine landing-page load or refresh for signed-out visitors.
+ * It is deliberately skipped when the visitor simply comes back to the page
+ * (browser back/forward), when they sign out, when they arrive from another
+ * app page, or when they prefer reduced motion. It can always be replayed
+ * from the footer via the `ls:replay-intro` window event.
  */
 export function Intro() {
   const { t, lang } = useLanguage();
@@ -30,13 +34,15 @@ export function Intro() {
   function finish() {
     setPhase("leaving");
     document.body.classList.remove("intro-lock");
-    try {
-      sessionStorage.setItem("ls-intro-seen", "1");
-    } catch {}
-    // Session cookie mirrors the flag so the server-rendered <html> keeps
-    // `intro-skip` across refreshes / soft navigations.
-    document.cookie = "ls-intro-seen=1; path=/; samesite=lax";
-    timers.current.push(window.setTimeout(() => setPhase("done"), LEAVE_MS));
+    // Mark this document as "intro already shown" only after the exit
+    // animation. A full reload creates a fresh document, so the intro plays
+    // again on refresh — while a soft navigation away and back stays quiet.
+    timers.current.push(
+      window.setTimeout(() => {
+        document.documentElement.classList.add("intro-skip");
+        setPhase("done");
+      }, LEAVE_MS),
+    );
   }
 
   function schedule() {
@@ -58,16 +64,55 @@ export function Intro() {
 
     window.addEventListener("ls:replay-intro", onReplay);
 
-    let seen = document.documentElement.classList.contains("intro-skip");
-    if (!seen) {
-      try {
-        seen = !!sessionStorage.getItem("ls-intro-seen");
-      } catch {}
+    const root = document.documentElement;
+
+    // Remove flags written by older builds so a stale cookie/session value
+    // can never keep the intro suppressed.
+    let suppress = false;
+    try {
+      suppress = sessionStorage.getItem("ls-intro-suppress") === "1";
+      sessionStorage.removeItem("ls-intro-suppress");
+      sessionStorage.removeItem("ls-intro-seen");
+    } catch {}
+    if (document.cookie.indexOf("ls-intro-seen=") !== -1) {
+      document.cookie = "ls-intro-seen=; path=/; max-age=0; samesite=lax";
     }
-    if (seen) {
-      document.documentElement.classList.add("intro-skip");
+
+    const navigation = performance.getEntriesByType(
+      "navigation",
+    )[0] as PerformanceNavigationTiming | undefined;
+    const navType = navigation?.type;
+    const initialPath =
+      (window as Window & { __lsInitialPath?: string }).__lsInitialPath ??
+      window.location.pathname;
+    let referrerPath = "";
+    try {
+      referrerPath = document.referrer
+        ? new URL(document.referrer).pathname
+        : "";
+    } catch {}
+    // A reload keeps the original referrer, so ignore it then: refreshing the
+    // landing page after signing out is a genuine visit and should play.
+    const cameFromAppPage =
+      navType !== "reload" &&
+      /^\/(login|register|forgot-password|dashboard|admin)/.test(referrerPath) &&
+      referrerPath !== window.location.pathname;
+    // A soft navigation into "/" from another route is not a fresh visit.
+    const softNavigationIntoLanding =
+      initialPath !== "/" && window.location.pathname === "/";
+
+    const skip =
+      root.classList.contains("intro-skip") ||
+      navType === "back_forward" ||
+      suppress ||
+      cameFromAppPage ||
+      softNavigationIntoLanding;
+
+    if (skip) {
+      root.classList.add("intro-skip");
       setPhase("done");
     } else {
+      root.classList.remove("intro-skip");
       document.body.classList.add("intro-lock");
       schedule();
     }
@@ -137,7 +182,7 @@ export function Intro() {
         </div>
         <div className="intro-tag">{t("intro_tagline")}</div>
       </div>
-      <button type="button" className="intro-skip" onClick={skip}>
+      <button type="button" className="intro-skip-btn" onClick={skip}>
         {t("intro_skip")}
       </button>
     </div>

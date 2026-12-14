@@ -535,14 +535,12 @@ export function LanguageProvider({
     document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     document.documentElement.classList.toggle("lang-ar", l === "ar");
     document.cookie = `ls-lang=${l}; path=/; max-age=31536000; samesite=lax`;
-    // Re-assert theme/intro classes: a server re-render can replace the
-    // <html> class list, which would otherwise flash the wrong theme.
+    // Re-assert the theme class: a server re-render can replace the <html>
+    // class list, which would otherwise flash the wrong theme. The intro
+    // flag is document-scoped and is managed by the Intro component.
     try {
       const theme = localStorage.getItem("ls-theme");
       if (theme) document.documentElement.classList.toggle("dark", theme === "dark");
-      if (sessionStorage.getItem("ls-intro-seen")) {
-        document.documentElement.classList.add("intro-skip");
-      }
     } catch {}
     document.title =
       l === "ar"

@@ -21,6 +21,9 @@
   --ring: color-mix(in srgb, var(--accent-user) 16%, transparent);
   --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.04);
   --font-main: var(--font-inter);
+  color-scheme: light;
+  scrollbar-color: var(--border-strong) var(--bg);
+  scrollbar-width: thin;
 }
 html[lang="ar"] { --font-main: var(--font-arabic); }
 .dark {
@@ -43,10 +46,19 @@ html[lang="ar"] { --font-main: var(--font-arabic); }
   --warning: #fbbf24;
   --ring: color-mix(in srgb, var(--accent-user) 22%, transparent);
   --shadow: 0 1px 2px rgba(0,0,0,0.3), 0 12px 30px rgba(0,0,0,0.25);
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; overflow-x: clip; width: 100%; }
 body { margin: 0; width: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-main), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; animation: fadeIn .4s ease both; transition: background-color .3s ease, color .3s ease; }
+/* Painted as a fixed layer so the theme colour always covers the whole
+   visual viewport, even while the browser is settling after a resize. */
+.app-backdrop { position: fixed; inset: 0; z-index: -1; background: var(--bg); pointer-events: none; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+::-webkit-scrollbar-corner { background: var(--bg); }
 @media (prefers-reduced-motion: reduce) { body { animation: none; } }
 a { color: inherit; text-decoration: none; }
 button { cursor: pointer; font: inherit; }
@@ -55,6 +67,15 @@ input, select, textarea { font: inherit; }
 
 .container { width: min(1120px, calc(100% - 48px)); margin: 0 auto; }
 .preview-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.links-filters { display: grid; grid-template-columns: minmax(0, 1fr) 180px 180px 160px auto; gap: 10px; }
+@media (max-width: 900px) {
+  .links-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .links-filters > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+  .links-filters { grid-template-columns: 1fr; }
+  .links-filters > :first-child { grid-column: auto; }
+}
 .muted { color: var(--muted); }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
@@ -77,7 +98,7 @@ input, select, textarea { font: inherit; }
 .btn-danger { background: transparent; color: var(--danger); border-color: rgba(220,38,38,.25); }
 .btn-danger:hover { background: var(--accent-soft); }
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); transition: background-color .3s ease, border-color .3s ease; }
+.card { min-width: 0; background: var(--card); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow); transition: background-color .3s ease, border-color .3s ease; }
 .card-hover { transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
 .card-hover:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: 0 8px 30px rgba(0,0,0,0.06); }
 .dark .card-hover:hover { box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
@@ -103,7 +124,24 @@ html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3 { font-family: var(--
 
 .grid-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 @media (max-width: 900px) { .grid-features { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .grid-features { grid-template-columns: 1fr; } .hide-mobile { display: none !important; } .container { width: min(1120px, calc(100% - 32px)); } .preview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .col-checked { display: none !important; } .link-title-cell { min-width: 0 !important; } .nav-cta { padding: 8px 12px !important; font-size: 13px !important; } th, td { padding: 10px 12px; } }
+@media (max-width: 640px) {
+  .grid-features { grid-template-columns: 1fr; }
+  .hide-mobile { display: none !important; }
+  .container { width: min(1120px, calc(100% - 32px)); }
+  .preview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px !important; }
+  .col-checked { display: none !important; }
+  .link-title-cell { min-width: 0 !important; }
+  .nav-cta { padding: 8px 12px !important; font-size: 13px !important; }
+  th, td { padding: 10px 12px; }
+  .landing-hero { padding: 44px 0 24px !important; }
+  .landing-section { padding: 40px 0 16px !important; }
+  .landing-how { padding: 40px 0 12px !important; }
+  .landing-cta { padding: 40px 0 56px !important; }
+  .landing-how .card { padding: 24px 18px !important; }
+  .landing-cta .card { padding: 32px 18px !important; }
+  .preview-body { padding-inline: 16px !important; padding-bottom: 16px !important; }
+  .hero-glow { height: 380px; }
+}
 
 .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; font-size:12px; font-weight:700; }
 .badge-green { background: rgba(22,163,74,.1); color: var(--success); }
@@ -158,8 +196,13 @@ tr:last-child td { border-bottom: 0; }
   overflow: hidden;
   background: #070709;
   color: #fff;
-  animation: introAutoOut .55s 2.95s ease forwards;
+  /* Safety net only: React ends the intro at ~2.95s. This later fallback
+     guarantees the page is usable even if hydration is delayed. */
+  animation: introAutoOut .55s 7s ease forwards;
 }
+/* `intro-skip` is also applied to <html>, so the skip button below must use
+   its own class name — otherwise these absolute-position/padding rules
+   would be applied to the whole document. */
 html.intro-skip .intro-overlay { display: none !important; }
 .intro-overlay.leaving { animation: introOut .5s ease forwards; pointer-events: none; }
 body.intro-lock { overflow: hidden; }
@@ -202,13 +245,13 @@ body.intro-lock { overflow: hidden; }
 .intro-bar { width: 168px; height: 2px; background: #232329; border-radius: 2px; overflow: hidden; opacity: 0; animation: introFade .3s .75s forwards; }
 .intro-bar i { display: block; height: 100%; width: 0; background: #ef4444; border-radius: 2px; animation: introLoad 1.55s .75s ease forwards; }
 .intro-tag { font-family: var(--font-display), var(--font-inter), sans-serif; font-size: 11px; letter-spacing: 4px; color: #6f6f7a; font-weight: 600; opacity: 0; animation: introFade .5s 1s forwards; }
-.intro-skip {
+.intro-skip-btn {
   position: absolute; top: 20px; inset-inline-end: 20px;
   border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: #d4d4d8;
   padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .3px;
   transition: background .2s, border-color .2s;
 }
-.intro-skip:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); }
+.intro-skip-btn:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.3); }
 
 @keyframes introMarkIn { to { transform: scale(1); opacity: 1; } }
 @keyframes introDraw { to { stroke-dashoffset: 0; } }

@@ -66,7 +66,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // wrong theme and replaying the intro).
   const cookieStore = await cookies();
   const isDark = cookieStore.get("ls-theme")?.value === "dark";
-  const introSeen = cookieStore.get("ls-intro-seen")?.value === "1";
+  // Signed-in visitors never need the landing intro; checking the session
+  // cookie here (instead of the old "seen" cookie) keeps the server HTML in
+  // sync without forcing the intro to stay skipped forever after a reload.
+  const hasSession = cookieStore
+    .getAll()
+    .some((c) => c.name.includes("authjs.session-token") && Boolean(c.value));
   const accentRaw = cookieStore.get("ls-accent")?.value;
   const accent = accentRaw && /^#[0-9a-fA-F]{6}$/.test(accentRaw) ? accentRaw : undefined;
 
@@ -76,16 +81,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       dir={dir}
       suppressHydrationWarning
       style={accent ? ({ "--accent-user": accent } as React.CSSProperties) : undefined}
-      className={`${inter.variable} ${plexArabic.variable} ${workSans.variable} ${greatVibes.variable} ${reemKufi.variable} ${lang === "ar" ? "lang-ar" : "lang-en"}${isDark ? " dark" : ""}${introSeen ? " intro-skip" : ""}`}
+      className={`${inter.variable} ${plexArabic.variable} ${workSans.variable} ${greatVibes.variable} ${reemKufi.variable} ${lang === "ar" ? "lang-ar" : "lang-en"}${isDark ? " dark" : ""}${hasSession ? " intro-skip" : ""}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme')||localStorage.getItem('ls-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var s=m('ls-intro-seen')||sessionStorage.getItem('ls-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(s||rm)document.documentElement.classList.add('intro-skip');}catch(e){}})();`,
+            __html: `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme');if(!t){try{t=localStorage.getItem('ls-theme');}catch(e){}}var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var nav=performance.getEntriesByType('navigation')[0];var nt=nav?nav.type:'navigate';var sup=null;try{sup=sessionStorage.getItem('ls-intro-suppress');sessionStorage.removeItem('ls-intro-seen');}catch(e){}window.__lsInitialPath=location.pathname;if(rm||nt==='back_forward'||sup){document.documentElement.classList.add('intro-skip');}if(sup){try{sessionStorage.removeItem('ls-intro-suppress');}catch(e){}}if(m('ls-intro-seen')!==null){document.cookie='ls-intro-seen=; path=/; max-age=0; samesite=lax';}}catch(e){}})();`,
           }}
         />
       </head>
       <body>
+        <div className="app-backdrop" aria-hidden="true" />
         <Providers initialLang={lang}>
           <ScrollRestoration />
           <PageTransition>{children}</PageTransition>

@@ -43,7 +43,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="container" style={{ padding: "72px 0 32px", position: "relative", zIndex: 1, textAlign: "center" }}>
+      <section className="container landing-hero" style={{ padding: "72px 0 32px", position: "relative", zIndex: 1, textAlign: "center" }}>
         <div className="animate-fade-up" style={{ display: "flex", justifyContent: "center", marginBottom: 22 }}>
           <span className="pill"><span style={{ width: 7, height: 7, borderRadius: 999, background: "var(--primary)" }} />{t("hero_pill")}</span>
         </div>
@@ -80,7 +80,7 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <div style={{ padding: "0 24px 24px", background: "var(--bg)" }}>
+              <div className="preview-body" style={{ padding: "0 24px 24px", background: "var(--bg)" }}>
                 <div style={{ borderRadius: 14, background: "var(--card)", border: "1px solid var(--border)", padding: 18 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, gap: 12, flexWrap: "wrap" }}>
                     <div style={{ fontWeight: 800 }}>{t("preview_recent")}</div>
@@ -109,7 +109,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="features" className="container" style={{ padding: "56px 0 24px" }}>
+      <section id="features" className="container landing-section" style={{ padding: "56px 0 24px" }}>
         <div style={{ textAlign: "center", marginBottom: 36 }}>
           <p style={{ color: "var(--primary)", fontWeight: 800, fontSize: 14, margin: "0 0 10px" }}>{t("nav_features")}</p>
           <h2 style={{ fontSize: "clamp(28px, 4.5vw, 46px)", margin: "0 0 14px", letterSpacing: -1, fontWeight: 800 }}>{t("feat_title")}</h2>
@@ -128,7 +128,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="how" className="container" style={{ padding: "56px 0 24px" }}>
+      <section id="how" className="container landing-how" style={{ padding: "56px 0 24px" }}>
         <div className="card" style={{ padding: "36px 28px", background: "var(--bg-subtle)" }}>
           <h2 style={{ fontSize: "clamp(26px, 4vw, 40px)", margin: "0 0 28px", letterSpacing: -1, fontWeight: 800, textAlign: "center" }}>{t("how_title")}</h2>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20 }}>
@@ -143,7 +143,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="container" style={{ padding: "48px 0 72px", textAlign: "center" }}>
+      <section className="container landing-cta" style={{ padding: "48px 0 72px", textAlign: "center" }}>
         <div className="card" style={{ padding: "48px 24px", background: "linear-gradient(180deg, var(--card), var(--bg-subtle))" }}>
           <h2 style={{ fontSize: "clamp(28px, 4.5vw, 44px)", margin: "0 0 14px", letterSpacing: -1, fontWeight: 800 }}>{t("start_tracking")}</h2>
           <p className="muted" style={{ margin: "0 auto 24px", maxWidth: 560, lineHeight: 1.8, fontSize: 16 }}>{t("start_tracking_sub")}</p>

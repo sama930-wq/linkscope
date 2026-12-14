@@ -98,7 +98,7 @@ export default function LinksPage() {
   const filtered = useMemo(() => items, [items]);
 
   return (
-    <div dir={dir} style={{ display: "grid", gap: 18 }}>
+    <div dir={dir} style={{ display: "grid", gap: 18, minWidth: 0 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "end", gap: 16, flexWrap: "wrap" }}>
         <div>
           <h1 style={{ margin: 0, fontSize: 32, fontWeight: 800, letterSpacing: -0.8 }}>{t("links")}</h1>
@@ -110,7 +110,7 @@ export default function LinksPage() {
       {msg && <div className="card" style={{ padding: "12px 16px", borderColor: "rgba(220,38,38,.2)", color: "var(--primary)", fontWeight: 700 }}>{msg}</div>}
 
       <div className="card" style={{ padding: 16, display: "grid", gap: 12 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0,1fr) 180px 180px 160px auto", gap: 10 }}>
+        <div className="links-filters">
           <input className="input" placeholder={t("search_links")} value={q} onChange={(e)=>setQ(e.target.value)} onKeyDown={(e)=>{ if(e.key==='Enter') load(); }} />
           <select className="input" value={status} onChange={(e)=>setStatus(e.target.value)}>
             <option value="">{t("all_status")}</option>
