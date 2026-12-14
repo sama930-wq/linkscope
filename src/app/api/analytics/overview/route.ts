@@ -15,6 +15,24 @@ export async function GET(req: NextRequest) {
   const range = searchParams.get("range") || "7d";
   const since = startForRange(range);
 
+  // The dashboard home only needs headline metrics. Keep this query small
+  // instead of loading every click event and building chart groupings.
+  if (searchParams.get("summary") === "1") {
+    const [totalLinks, brokenLinks, clicks, uniqueRows] = await Promise.all([
+      db.link.count({ where: { userId: user.id } }),
+      db.link.count({ where: { userId: user.id, status: "BROKEN" } }),
+      db.clickEvent.count({ where: { link: { userId: user.id }, createdAt: { gte: since } } }),
+      db.clickEvent.findMany({
+        where: { link: { userId: user.id }, createdAt: { gte: since }, visitorHash: { not: null } },
+        distinct: ["visitorHash"],
+        select: { visitorHash: true },
+      }),
+    ]);
+    return ok({
+      totals: { links: totalLinks, clicks, uniqueVisitors: uniqueRows.length, brokenLinks },
+    });
+  }
+
   const [totalLinks, brokenLinks, clicksAgg, clicks, topLinks, devices, referrers, countries] = await Promise.all([
     db.link.count({ where: { userId: user.id } }),
     db.link.count({ where: { userId: user.id, status: "BROKEN" } }),
