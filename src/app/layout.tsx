@@ -81,7 +81,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme')||localStorage.getItem('ls-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var s=m('ls-intro-seen')||sessionStorage.getItem('ls-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(s||rm)document.documentElement.classList.add('intro-skip');}catch(e){}})();`,
+            __html: `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme')||localStorage.getItem('ls-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var s=m('ls-intro-seen')||sessionStorage.getItem('ls-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(s||rm)document.documentElement.classList.add('intro-skip');}catch(e){}})();`,
           }}
         />
       </head>
