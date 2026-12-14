@@ -42,11 +42,19 @@ export default function LinksPage() {
     if (status) params.set("status", status);
     if (collectionId) params.set("collectionId", collectionId);
     if (sort) params.set("sort", sort);
-    const [lRes, cRes] = await Promise.all([fetch(`/api/links?${params.toString()}`), fetch("/api/collections")]);
-    const l = await lRes.json(); const c = await cRes.json();
-    if (l.ok) setItems(l.data.items || []);
-    if (c.ok) setCollections(c.data || []);
-    setLoading(false);
+    try {
+      const [lRes, cRes] = await Promise.all([
+        fetch(`/api/links?${params.toString()}`, { cache: "no-store" }),
+        fetch("/api/collections", { cache: "no-store" }),
+      ]);
+      const [l, c] = await Promise.all([lRes.json(), cRes.json()]);
+      if (l.ok) setItems(l.data.items || []);
+      if (c.ok) setCollections(c.data || []);
+    } catch {
+      setErr(t("error_generic"));
+    } finally {
+      setLoading(false);
+    }
   }
   useEffect(() => { load(); }, [status, collectionId, sort]); // eslint-disable-line
 
