@@ -129,7 +129,7 @@ export default function SettingsPage() {
     setMsg(t("profile_saved"));
     setPassword("");
     try {
-      await update();
+      await update({ name: name.trim().slice(0, 60) });
     } catch {}
   }
 

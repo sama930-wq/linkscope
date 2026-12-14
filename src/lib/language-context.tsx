@@ -534,6 +534,11 @@ export function LanguageProvider({
     document.documentElement.lang = l;
     document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     document.documentElement.classList.toggle("lang-ar", l === "ar");
+    document.documentElement.classList.toggle("lang-en", l === "en");
+    document.body.classList.remove("ui-mode-transition");
+    void document.body.offsetWidth;
+    document.body.classList.add("ui-mode-transition");
+    window.setTimeout(() => document.body.classList.remove("ui-mode-transition"), 320);
     document.cookie = `ls-lang=${l}; path=/; max-age=31536000; samesite=lax`;
     // Re-assert the theme class: a server re-render can replace the <html>
     // class list, which would otherwise flash the wrong theme. The intro

@@ -89,8 +89,8 @@ export async function PATCH(req: NextRequest) {
   }
 
   if ("password" in body) {
-    if (typeof body.password !== "string" || body.password.length < 8 || body.password.length > 100) {
-      return fail("Password must be between 8 and 100 characters", 400, "VALIDATION_ERROR");
+    if (typeof body.password !== "string" || body.password.length < 8 || Buffer.byteLength(body.password, "utf8") > 72) {
+      return fail("Password must be at least 8 characters and no more than 72 UTF-8 bytes", 400, "VALIDATION_ERROR");
     }
     data.passwordHash = await bcrypt.hash(body.password, 12);
   }

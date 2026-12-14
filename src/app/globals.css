@@ -352,3 +352,10 @@ body.intro-lock { overflow: hidden; }
 .avatar-crop-preview img { will-change:transform,object-position; }
 @media(max-width:560px){.avatar-editor{grid-template-columns:1fr}.avatar-crop-preview{width:164px}}
 @media(prefers-reduced-motion:reduce){.avatar-crop-preview img{transition:none!important}}
+
+body.ui-mode-transition { animation: uiModeChange .28s ease both; }
+@keyframes uiModeChange {
+  from { opacity: .94; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media(prefers-reduced-motion:reduce) { body.ui-mode-transition { animation:none; } }

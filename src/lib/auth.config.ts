@@ -20,8 +20,11 @@ export const authConfig = {
         token.image = (user as { image?: string | null }).image ?? null;
       }
       // Profile edits (e.g. avatar) pushed via `update()` from the client.
-      if (trigger === "update" && session && typeof session === "object" && "image" in session) {
-        token.image = (session as { image?: string | null }).image ?? null;
+      if (trigger === "update" && session && typeof session === "object") {
+        if ("image" in session) token.image = (session as { image?: string | null }).image ?? null;
+        if ("name" in session && typeof (session as { name?: unknown }).name === "string") {
+          token.name = (session as { name: string }).name.slice(0, 60);
+        }
       }
       return token;
     },

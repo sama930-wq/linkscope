@@ -14,6 +14,10 @@ export function ThemeToggle() {
     const next = !dark;
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
+    document.body.classList.remove("ui-mode-transition");
+    void document.body.offsetWidth;
+    document.body.classList.add("ui-mode-transition");
+    window.setTimeout(() => document.body.classList.remove("ui-mode-transition"), 320);
     localStorage.setItem("ls-theme", next ? "dark" : "light");
     // Cookie mirror so the server renders the correct theme on refresh
     // (no light/dark flash) — see RootLayout.

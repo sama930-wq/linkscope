@@ -3,12 +3,14 @@ import { z } from "zod";
 export const registerSchema = z.object({
   name: z.string().min(2).max(60),
   email: z.string().trim().email().toLowerCase(),
-  password: z.string().min(8).max(100),
+  password: z.string().min(8).max(100).refine((value) => new TextEncoder().encode(value).length <= 72, {
+  message: "Password must not exceed 72 UTF-8 bytes",
+}),
 });
 
 export const loginSchema = z.object({
   email: z.string().trim().email().toLowerCase(),
-  password: z.string().min(1),
+  password: z.string().min(1).max(100),
 });
 
 export const forgotPasswordSchema = z.object({
