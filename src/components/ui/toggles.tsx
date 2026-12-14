@@ -1,10 +1,36 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/lib/language-context";
+import { flushSync } from "react-dom";
 
 type ViewTransitionDocument = Document & {
   startViewTransition?: (callback: () => void) => { finished: Promise<void> };
 };
+
+// Both appearance controls use the exact same circular reveal and commit
+// their React updates synchronously inside the browser's view transition.
+function runUIReveal(button: HTMLButtonElement, update: () => void) {
+  const root = document.documentElement;
+  const rect = button.getBoundingClientRect();
+  root.style.setProperty("--ls-theme-origin-x", `${rect.left + rect.width / 2}px`);
+  root.style.setProperty("--ls-theme-origin-y", `${rect.top + rect.height / 2}px`);
+
+  const clearOrigin = () => {
+    root.style.removeProperty("--ls-theme-origin-x");
+    root.style.removeProperty("--ls-theme-origin-y");
+  };
+  const commit = () => flushSync(update);
+  const doc = document as ViewTransitionDocument;
+
+  if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    commit();
+    clearOrigin();
+    return;
+  }
+
+  const transition = doc.startViewTransition(commit);
+  transition.finished.finally(clearOrigin);
+}
 
 export function ThemeToggle() {
   const { t } = useLanguage();
@@ -18,31 +44,11 @@ export function ThemeToggle() {
 
   function toggle(event: React.MouseEvent<HTMLButtonElement>) {
     const next = !dark;
-    const root = document.documentElement;
-    const button = event.currentTarget;
-    const rect = button.getBoundingClientRect();
-    root.style.setProperty("--ls-theme-origin-x", `${rect.left + rect.width / 2}px`);
-    root.style.setProperty("--ls-theme-origin-y", `${rect.top + rect.height / 2}px`);
-
-    const applyTheme = () => {
-      root.classList.toggle("dark", next);
-      localStorage.setItem("ls-theme", next ? "dark" : "light");
+    runUIReveal(event.currentTarget, () => {
+      document.documentElement.classList.toggle("dark", next);
+      try { localStorage.setItem("ls-theme", next ? "dark" : "light"); } catch {}
       document.cookie = `ls-theme=${next ? "dark" : "light"}; path=/; max-age=31536000; samesite=lax`;
       setDark(next);
-    };
-
-    const viewTransitionDocument = document as ViewTransitionDocument;
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (!viewTransitionDocument.startViewTransition || reduceMotion) {
-      applyTheme();
-      return;
-    }
-
-    const transition = viewTransitionDocument.startViewTransition(applyTheme);
-    transition.finished.finally(() => {
-      root.style.removeProperty("--ls-theme-origin-x");
-      root.style.removeProperty("--ls-theme-origin-y");
     });
   }
 
@@ -81,31 +87,12 @@ export function ThemeToggle() {
   );
 }
 
-type LanguageTransitionDocument = Document & {
-  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
-};
-
 export function LangToggle() {
   const { lang, setLang, t } = useLanguage();
 
   function toggleLanguage(event: React.MouseEvent<HTMLButtonElement>) {
     const next = lang === "en" ? "ar" : "en";
-    const root = document.documentElement;
-    const rect = event.currentTarget.getBoundingClientRect();
-    root.style.setProperty("--ls-theme-origin-x", `${rect.left + rect.width / 2}px`);
-    root.style.setProperty("--ls-theme-origin-y", `${rect.top + rect.height / 2}px`);
-    const doc = document as LanguageTransitionDocument;
-    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLang(next);
-      root.style.removeProperty("--ls-theme-origin-x");
-      root.style.removeProperty("--ls-theme-origin-y");
-      return;
-    }
-    const transition = doc.startViewTransition(() => setLang(next));
-    transition.finished.finally(() => {
-      root.style.removeProperty("--ls-theme-origin-x");
-      root.style.removeProperty("--ls-theme-origin-y");
-    });
+    runUIReveal(event.currentTarget, () => setLang(next));
   }
 
   return (
