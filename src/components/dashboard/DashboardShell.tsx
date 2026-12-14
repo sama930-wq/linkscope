@@ -70,14 +70,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         )}
         <div style={{ marginTop: "auto", paddingTop: 16, borderTop: "1px solid var(--border)", fontSize: 14 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-            {session?.user?.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={session.user.image} alt="" style={{ width: 36, height: 36, borderRadius: 10, objectFit: "cover", border: "1px solid var(--border)" }} />
-            ) : (
-              <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--accent-soft)", color: "var(--primary)", display: "grid", placeItems: "center", fontWeight: 800 }}>
-                {(session?.user?.name || (lang === "ar" ? "م" : "U")).slice(0, 1).toUpperCase()}
-              </div>
-            )}
+            <div style={{ width: 36, height: 36, borderRadius: 10, background: "var(--accent-soft)", color: "var(--primary)", display: "grid", placeItems: "center", fontWeight: 800 }}>
+              {(session?.user?.name || (lang === "ar" ? "م" : "U")).slice(0, 1).toUpperCase()}
+            </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{session?.user?.name}</div>
               <div style={{ color: "var(--muted)", fontSize: 12, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{session?.user?.email}</div>
