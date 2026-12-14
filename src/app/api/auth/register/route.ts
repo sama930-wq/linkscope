@@ -26,6 +26,11 @@ export async function POST(req: NextRequest) {
     });
     return ok(user, 201);
   } catch (e) {
+    // The database unique index is the final guard against simultaneous
+    // duplicate registrations that pass the pre-check at the same time.
+    if (typeof e === "object" && e !== null && "code" in e && e.code === "P2002") {
+      return fail("Email already in use", 409, "CONFLICT");
+    }
     console.error("register error", e);
     return fail("Internal server error", 500, "INTERNAL_ERROR");
   }
