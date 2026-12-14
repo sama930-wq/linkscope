@@ -32,7 +32,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     } else {
       document.documentElement.style.removeProperty("--accent-custom");
     }
-    return () => document.documentElement.style.removeProperty("--accent-custom");
+    return () => { document.documentElement.style.removeProperty("--accent-custom"); };
   }, []);
   const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
