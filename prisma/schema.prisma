@@ -52,6 +52,15 @@ model User {
   resetTokens   PasswordResetToken[]
 }
 
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(0)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
+}
+
 model PasswordResetToken {
   id        String    @id @default(cuid())
   userId    String

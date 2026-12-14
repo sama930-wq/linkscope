@@ -15,8 +15,8 @@ export async function POST(req: NextRequest) {
     // Rate-limited, but always answer the same generic success so the
     // response never reveals whether an account exists.
     if (
-      !rateLimit(`forgot:${ip}:${email.toLowerCase()}`, 3, 15 * 60 * 1000) ||
-      !rateLimit(`forgot:ip:${ip}`, 10, 15 * 60 * 1000)
+      !(await rateLimit(`forgot:${ip}:${email.toLowerCase()}`, 3, 15 * 60 * 1000)) ||
+      !(await rateLimit(`forgot:ip:${ip}`, 10, 15 * 60 * 1000))
     ) {
       return ok({ sent: true });
     }

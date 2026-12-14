@@ -25,8 +25,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ip = request ? clientIp(request as unknown as { headers: Headers }) : "unknown";
         const emailKey = parsed.data.email.toLowerCase();
         // Slow down credential stuffing: per-email and per-IP attempts.
-        if (!rateLimit(`login:email:${emailKey}`, 5, 10 * 60 * 1000)) return null;
-        if (!rateLimit(`login:ip:${ip}`, 30, 10 * 60 * 1000)) return null;
+        if (!(await rateLimit(`login:email:${emailKey}`, 5, 10 * 60 * 1000))) return null;
+        if (!(await rateLimit(`login:ip:${ip}`, 30, 10 * 60 * 1000))) return null;
         const user = await db.user.findUnique({ where: { email: parsed.data.email } });
         if (!user) {
           await bcrypt.compare(parsed.data.password, DUMMY_HASH).catch(() => {});
