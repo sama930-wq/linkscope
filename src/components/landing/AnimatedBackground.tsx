@@ -127,9 +127,13 @@ export function AnimatedBackground() {
     function frame(now: number) {
       const dt = Math.min(40, now - last);
       last = now;
-      pointerX += (targetX - pointerX) * 0.05;
-      pointerY += (targetY - pointerY) * 0.05;
-      draw(true, dt);
+      // The opaque intro covers the canvas, so skip drawing while it runs.
+      // This keeps the opening animation smooth on slower phones.
+      if (!document.documentElement.classList.contains("intro-run")) {
+        pointerX += (targetX - pointerX) * 0.05;
+        pointerY += (targetY - pointerY) * 0.05;
+        draw(true, dt);
+      }
       raf = requestAnimationFrame(frame);
     }
 
