@@ -5,10 +5,10 @@ import { useLanguage } from "@/lib/language-context";
 type Phase = "playing" | "leaving" | "done";
 
 const WORD = "LinkScope";
-const PLAY_MS = 2950;
-const LEAVE_MS = 520;
-const TYPE_START_MS = 520;
-const TYPE_STEP_MS = 95;
+const PLAY_MS = 2600;
+const LEAVE_MS = 460;
+const TYPE_START_MS = 380;
+const TYPE_STEP_MS = 72;
 
 /**
  * Cinematic opening for the landing page.
@@ -40,6 +40,7 @@ export function Intro() {
     timers.current.push(
       window.setTimeout(() => {
         document.documentElement.classList.add("intro-skip");
+        document.documentElement.classList.remove("intro-run");
         setPhase("done");
       }, LEAVE_MS),
     );
@@ -55,6 +56,7 @@ export function Intro() {
 
     const onReplay = () => {
       document.documentElement.classList.remove("intro-skip");
+      document.documentElement.classList.add("intro-run");
       document.body.classList.add("intro-lock");
       setTyped(0);
       setPhase("playing");
@@ -101,7 +103,13 @@ export function Intro() {
     const softNavigationIntoLanding =
       initialPath !== "/" && window.location.pathname === "/";
 
+    // The inline <head> script flags genuine landing loads/refreshes. A soft
+    // navigation, a return from another page, or a sign-out stays quiet.
+    const runFlag = (window as Window & { __lsIntroRun?: boolean }).__lsIntroRun;
+    const allowedByDocument =
+      root.classList.contains("intro-run") || runFlag === true;
     const skip =
+      !allowedByDocument ||
       root.classList.contains("intro-skip") ||
       navType === "back_forward" ||
       suppress ||
@@ -110,9 +118,11 @@ export function Intro() {
 
     if (skip) {
       root.classList.add("intro-skip");
+      root.classList.remove("intro-run");
       setPhase("done");
     } else {
       root.classList.remove("intro-skip");
+      root.classList.add("intro-run");
       document.body.classList.add("intro-lock");
       schedule();
     }

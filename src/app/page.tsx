@@ -31,14 +31,14 @@ export default function Home() {
       <header className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 0", position: "relative", zIndex: 2 }}>
         <Logo />
         <nav className="hide-mobile landing-center-nav" style={{ display: "flex", gap: 6, alignItems: "center" }}>
-          <a className="nav-link" href="#features">{t("nav_features")}</a>
-          <a className="nav-link" href="#how">{t("nav_how")}</a>
-          <a className="nav-link" href="/login">{t("nav_signin")}</a>
+          <a className="nav-link" href="#features" data-glow>{t("nav_features")}</a>
+          <a className="nav-link" href="#how" data-glow>{t("nav_how")}</a>
+          <a className="nav-link" href="/login" data-glow>{t("nav_signin")}</a>
         </nav>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <LangToggle />
           <span className="hide-xs" style={{ display: "inline-flex" }}><ThemeToggle /></span>
-          <Link href="/login" className="btn btn-secondary hide-mobile" style={{ padding: "10px 16px" }}>{t("nav_signin")}</Link>
+          <Link href="/login" className="btn btn-secondary hide-mobile" data-glow style={{ padding: "10px 16px" }}>{t("nav_signin")}</Link>
           <Link href="/register" className="btn btn-primary nav-cta" style={{ padding: "10px 18px" }}>{t("nav_signup")}</Link>
         </div>
       </header>
@@ -156,7 +156,7 @@ export default function Home() {
           <Logo />
           <div className="muted" style={{ fontSize: 14 }}>{t("footer")}</div>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-            <button type="button" className="btn-ghost" style={{ fontSize: 13 }} onClick={() => window.dispatchEvent(new Event("ls:replay-intro"))}>{t("replay_intro")}</button>
+            <button type="button" className="btn-ghost" data-glow style={{ fontSize: 13 }} onClick={() => window.dispatchEvent(new Event("ls:replay-intro"))}>{t("replay_intro")}</button>
             <LangToggle /><ThemeToggle />
           </div>
         </div>

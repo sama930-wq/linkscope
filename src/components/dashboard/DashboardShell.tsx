@@ -38,7 +38,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {navItems.map((item) => {
           const active = isActive(item.href);
           return (
-            <Link key={item.href} href={item.href} style={{ padding: "11px 12px", borderRadius: 12, color: active ? "var(--primary)" : "var(--fg)", background: active ? "var(--accent-soft)" : "transparent", display: "flex", alignItems: "center", gap: 10, fontWeight: active ? 800 : 600, transition: "all .2s" }}>
+            <Link key={item.href} href={item.href} className="sidebar-link" data-glow style={{ padding: "11px 12px", borderRadius: 12, color: active ? "var(--primary)" : "var(--fg)", background: active ? "var(--accent-soft)" : "transparent", display: "flex", alignItems: "center", gap: 10, fontWeight: active ? 800 : 600 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d={item.icon} /></svg>
               <span>{t(item.key)}</span>
             </Link>
@@ -47,7 +47,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         {isAdmin && (
           <>
             <div style={{ fontSize: 12, color: "var(--muted)", margin: "16px 0 8px", textTransform: "uppercase", letterSpacing: 1, fontWeight: 800 }}>{t("admin")}</div>
-            <Link href="/admin" style={{ padding: "11px 12px", borderRadius: 12, color: pathname.startsWith("/admin") ? "var(--primary)" : "var(--fg)", background: pathname.startsWith("/admin") ? "var(--accent-soft)" : "transparent", display: "flex", alignItems: "center", gap: 10, fontWeight: pathname.startsWith("/admin") ? 800 : 600 }}>
+            <Link href="/admin" className="sidebar-link" data-glow style={{ padding: "11px 12px", borderRadius: 12, color: pathname.startsWith("/admin") ? "var(--primary)" : "var(--fg)", background: pathname.startsWith("/admin") ? "var(--accent-soft)" : "transparent", display: "flex", alignItems: "center", gap: 10, fontWeight: pathname.startsWith("/admin") ? 800 : 600 }}>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6l8-4z"/></svg>
               <span>{t("admin_panel")}</span>
             </Link>
@@ -89,9 +89,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       <nav className="mobile-nav">
         {navItems.map((item) => {
           const active = isActive(item.href);
-          return <Link key={item.href} href={item.href} className={active ? "active" : ""}>{t(item.key)}</Link>;
+          return <Link key={item.href} href={item.href} className={active ? "active" : ""} data-glow>{t(item.key)}</Link>;
         })}
-        {isAdmin && <Link href="/admin" className={pathname.startsWith("/admin") ? "active" : ""}>{t("admin")}</Link>}
+        {isAdmin && <Link href="/admin" className={pathname.startsWith("/admin") ? "active" : ""} data-glow>{t("admin")}</Link>}
       </nav>
     </div>
   );
