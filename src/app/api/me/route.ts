@@ -75,7 +75,7 @@ export async function PATCH(req: NextRequest) {
 
   if ("image" in body) {
     if (!isValidImage(body.image)) return fail("Invalid image", 400, "VALIDATION_ERROR");
-    data.image = body.image || null;
+    data.image = typeof body.image === "string" ? body.image : null;
   }
 
   if ("accentColor" in body) {
