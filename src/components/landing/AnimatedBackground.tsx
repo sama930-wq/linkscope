@@ -9,6 +9,7 @@ type Particle = {
   vy: number;
   r: number;
   red: boolean;
+  phase: number;
 };
 
 /**
@@ -42,11 +43,16 @@ export function AnimatedBackground() {
     let targetY = 0;
     let last = performance.now();
     let dark = document.documentElement.classList.contains("dark");
+    // Reused between frames so the hot loop does not allocate new arrays.
+    const buckets = 8;
+    const segments: number[][] = Array.from({ length: buckets }, () => []);
 
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
       width = window.innerWidth;
       height = window.innerHeight;
+      // On phones a 1.5x backing store keeps the dots crisp while giving the
+      // browser far fewer pixels to clear on every frame.
+      dpr = Math.min(window.devicePixelRatio || 1, width < 700 ? 1.5 : 2);
       cv.width = Math.floor(width * dpr);
       cv.height = Math.floor(height * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -54,25 +60,31 @@ export function AnimatedBackground() {
       const count = Math.round(Math.min(78, Math.max(30, width / 18)));
       particles = Array.from({ length: count }, () => {
         const z = 0.35 + Math.random() * 0.65;
+        // Drift in px/second so the motion is light and feels the same on
+        // 60Hz and 120Hz screens.
+        const speed = (10 + Math.random() * 22) * z;
+        const angle = Math.random() * Math.PI * 2;
         return {
           x: Math.random() * width,
           y: Math.random() * height,
           z,
-          vx: (Math.random() - 0.5) * 0.24 * z,
-          vy: (Math.random() - 0.5) * 0.24 * z,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
           r: 1.1 + z * 1.8,
           red: Math.random() > 0.7,
+          phase: Math.random() * Math.PI * 2,
         };
       });
     }
 
-    function draw(move: boolean, dt: number) {
+    function draw(move: boolean, dt: number, time: number) {
       context.clearRect(0, 0, width, height);
 
       if (move) {
+        const seconds = dt / 1000;
         for (const p of particles) {
-          p.x += p.vx * (dt / 16);
-          p.y += p.vy * (dt / 16);
+          p.x += p.vx * seconds;
+          p.y += p.vy * seconds;
           if (p.x < -24) p.x = width + 24;
           if (p.x > width + 24) p.x = -24;
           if (p.y < -24) p.y = height + 24;
@@ -83,39 +95,66 @@ export function AnimatedBackground() {
       const lineColor = dark ? "239,68,68" : "225,29,72";
       const dotColor = dark ? "255,255,255" : "39,39,42";
       const maxDist = 118;
+      const maxDist2 = maxDist * maxDist;
+      const maxLineAlpha = dark ? 0.3 : 0.32;
+      for (const seg of segments) seg.length = 0;
 
       for (let i = 0; i < particles.length; i++) {
+        const a = particles[i];
+        const ax = a.x + pointerX * a.z * 0.35;
+        const ay = a.y + pointerY * a.z * 0.35;
         for (let j = i + 1; j < particles.length; j++) {
-          const a = particles[i];
           const b = particles[j];
           const dx = a.x - b.x;
           const dy = a.y - b.y;
           const dist2 = dx * dx + dy * dy;
-          if (dist2 < maxDist * maxDist) {
-            const opacity =
-              (1 - Math.sqrt(dist2) / maxDist) *
-              // The white page needs a little more contrast than the dark one
-              // for the constellation to stay visible.
-              (dark ? 0.3 : 0.32) *
-              Math.min(a.z, b.z);
-            context.strokeStyle = `rgba(${lineColor},${opacity})`;
-            context.lineWidth = 0.7;
-            context.beginPath();
-            context.moveTo(a.x + pointerX * a.z * 0.35, a.y + pointerY * a.z * 0.35);
-            context.lineTo(b.x + pointerX * b.z * 0.35, b.y + pointerY * b.z * 0.35);
-            context.stroke();
-          }
+          if (dist2 >= maxDist2) continue;
+          const opacity =
+            (1 - Math.sqrt(dist2) / maxDist) *
+            // The white page needs a little more contrast than the dark one
+            // for the constellation to stay visible.
+            maxLineAlpha *
+            Math.min(a.z, b.z);
+          // Quantising the alpha lets us stroke hundreds of segments in only
+          // a handful of paths instead of one draw call per line.
+          const bucket = Math.min(
+            buckets - 1,
+            Math.floor((opacity / maxLineAlpha) * buckets),
+          );
+          segments[bucket].push(
+            ax,
+            ay,
+            b.x + pointerX * b.z * 0.35,
+            b.y + pointerY * b.z * 0.35,
+          );
         }
       }
 
+      context.lineWidth = 0.7;
+      for (let bucket = 0; bucket < buckets; bucket++) {
+        const seg = segments[bucket];
+        if (seg.length === 0) continue;
+        const alpha = ((bucket + 0.5) / buckets) * maxLineAlpha;
+        context.strokeStyle = `rgba(${lineColor},${alpha.toFixed(3)})`;
+        context.beginPath();
+        for (let k = 0; k < seg.length; k += 4) {
+          context.moveTo(seg[k], seg[k + 1]);
+          context.lineTo(seg[k + 2], seg[k + 3]);
+        }
+        context.stroke();
+      }
+
+      const twinkleBase = time * 0.001;
       for (const p of particles) {
         const x = p.x + pointerX * p.z * 0.5;
         const y = p.y + pointerY * p.z * 0.5;
+        // A very slow shimmer keeps the field alive without looking busy.
+        const twinkle = 0.9 + 0.1 * Math.sin(twinkleBase * 0.8 + p.phase);
         context.beginPath();
         context.arc(x, y, p.r, 0, Math.PI * 2);
         context.fillStyle = p.red
-          ? `rgba(${lineColor},${0.35 + p.z * 0.5})`
-          : `rgba(${dotColor},${(dark ? 0.12 : 0.18) + p.z * (dark ? 0.3 : 0.32)})`;
+          ? `rgba(${lineColor},${(0.35 + p.z * 0.5) * twinkle})`
+          : `rgba(${dotColor},${((dark ? 0.12 : 0.18) + p.z * (dark ? 0.3 : 0.32)) * twinkle})`;
         context.fill();
         if (p.red) {
           context.beginPath();
@@ -132,9 +171,12 @@ export function AnimatedBackground() {
       // The opaque intro covers the canvas, so skip drawing while it runs.
       // This keeps the opening animation smooth on slower phones.
       if (!document.documentElement.classList.contains("intro-run")) {
-        pointerX += (targetX - pointerX) * 0.05;
-        pointerY += (targetY - pointerY) * 0.05;
-        draw(true, dt);
+        // Frame-rate independent easing: the constellation follows the
+        // pointer quickly but never snaps to it.
+        const ease = 1 - Math.exp(-dt / 120);
+        pointerX += (targetX - pointerX) * ease;
+        pointerY += (targetY - pointerY) * ease;
+        draw(true, dt, now);
       }
       raf = requestAnimationFrame(frame);
     }
@@ -157,7 +199,7 @@ export function AnimatedBackground() {
 
     function onResize() {
       resize();
-      if (reduceQuery.matches) draw(false, 0);
+      if (reduceQuery.matches) draw(false, 0, performance.now());
     }
 
     function onVisibility() {
@@ -168,19 +210,19 @@ export function AnimatedBackground() {
     function onReduceChange() {
       if (reduceQuery.matches) {
         stop();
-        draw(false, 0);
+        draw(false, 0, performance.now());
       } else {
         start();
       }
     }
 
     resize();
-    if (reduceQuery.matches) draw(false, 0);
-    else start();
+    if (reduceQuery.matches) draw(false, 0, performance.now());
+    else if (!document.hidden) start();
 
     const themeObserver = new MutationObserver(() => {
       dark = document.documentElement.classList.contains("dark");
-      if (reduceQuery.matches) draw(false, 0);
+      if (reduceQuery.matches) draw(false, 0, performance.now());
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
