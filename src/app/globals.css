@@ -352,3 +352,87 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
 @media(prefers-reduced-motion:reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation:none!important; }
 }
+
+
+/* Responsive landing header: keep account actions reachable on small screens. */
+.landing-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  padding:20px 0;
+  position:relative;
+  z-index:20;
+}
+.landing-header-actions { display:flex; align-items:center; gap:8px; }
+.landing-desktop-login, .landing-desktop-signup { padding:10px 16px; }
+.landing-menu-toggle {
+  display:none;
+  width:42px;
+  height:42px;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  gap:5px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--card);
+  color:var(--fg);
+}
+.landing-menu-toggle span {
+  display:block;
+  width:18px;
+  height:2px;
+  border-radius:2px;
+  background:currentColor;
+}
+.landing-mobile-menu { display:none; }
+@media (max-width:1024px) {
+  .landing-header .landing-center-nav { display:none !important; }
+}
+@media (max-width:640px) {
+  .landing-header {
+    width:calc(100% - 28px);
+    padding:14px 0;
+    gap:8px;
+  }
+  .landing-header-actions { gap:6px; }
+  .landing-theme-toggle { display:none; }
+  .landing-desktop-login, .landing-desktop-signup { display:none !important; }
+  .landing-menu-toggle { display:flex; flex:0 0 42px; }
+  .landing-mobile-menu:not([hidden]) {
+    display:flex;
+    position:absolute;
+    top:calc(100% + 4px);
+    inset-inline:0;
+    flex-direction:column;
+    gap:6px;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:var(--card);
+    box-shadow:var(--shadow);
+    z-index:50;
+  }
+  .landing-mobile-menu a {
+    display:flex;
+    align-items:center;
+    min-height:44px;
+    padding:10px 12px;
+    border-radius:10px;
+    color:var(--fg);
+    font-size:14px;
+    font-weight:700;
+  }
+  .landing-mobile-menu a:hover { background:var(--bg-subtle); }
+  .landing-mobile-menu .landing-mobile-signup {
+    justify-content:center;
+    background:var(--primary);
+    color:var(--primary-fg);
+  }
+}
+@media (max-width:360px) {
+  .landing-header { width:calc(100% - 20px); }
+  .landing-header-actions { gap:4px; }
+  .landing-header .lang-toggle, .landing-header [class*="lang"] { max-width:74px; }
+}
