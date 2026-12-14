@@ -17,16 +17,27 @@ export default function RegisterPage() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true); setError(null);
-    const res = await fetch("/api/auth/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, email, password }) });
-    const data = await res.json();
-    setLoading(false);
-    if (!res.ok) {
-      const code = data?.error?.code;
-      setError(code === "CONFLICT" ? t("email_in_use") : apiError(data, "registration_failed"));
-      return;
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase(), password }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const code = data?.error?.code;
+        setError(code === "CONFLICT" ? t("email_in_use") : apiError(data, "registration_failed"));
+        return;
+      }
+      router.push("/login?registered=1");
+    } catch {
+      setError(t("registration_failed"));
+    } finally {
+      setLoading(false);
     }
-    router.push("/login?registered=1");
   }
 
   return (
