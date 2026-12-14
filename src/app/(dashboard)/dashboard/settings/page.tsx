@@ -8,6 +8,7 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 
 function applyAccent(color: string | null) {
   const root = document.documentElement;
+  root.classList.add("accent-instant");
   if (color && HEX_COLOR.test(color)) {
     root.style.setProperty("--accent-custom", color);
     document.cookie = `ls-accent=${encodeURIComponent(color)}; path=/; max-age=31536000; samesite=lax`;
@@ -15,6 +16,7 @@ function applyAccent(color: string | null) {
     root.style.removeProperty("--accent-custom");
     document.cookie = "ls-accent=; path=/; max-age=0; samesite=lax";
   }
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("accent-instant")));
 }
 
 /** Downscale a picked image to max 512px JPEG so it stays light in the DB. */
@@ -82,10 +84,22 @@ export default function SettingsPage() {
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
+    // Paint the last chosen accent immediately; the profile response below
+    // confirms the persisted value without showing the default colour first.
+    const savedLocally = document.cookie.split("; ").find((part) => part.startsWith("ls-accent="));
+    const localAccent = savedLocally ? decodeURIComponent(savedLocally.slice("ls-accent=".length)) : null;
+    if (localAccent && HEX_COLOR.test(localAccent)) {
+      setAccent(localAccent);
+      applyAccent(localAccent);
+    }
+
+    let active = true;
     (async () => {
-      const res = await fetch("/api/me");
-      const data = await res.json();
-      if (data.ok) {
+      try {
+        const res = await fetch("/api/me", { cache: "no-store" });
+        if (!res.ok) throw new Error("profile");
+        const data = await res.json();
+        if (!active || !data.ok) return;
         setName(data.data.name || "");
         setEmail(data.data.email || "");
         setBio(data.data.bio || "");
@@ -96,9 +110,13 @@ export default function SettingsPage() {
             : null;
         setAccent(savedAccent);
         applyAccent(savedAccent);
+      } catch {
+        // Keep the locally cached accent and let the rest of the page work.
+      } finally {
+        if (active) setLoading(false);
       }
-      setLoading(false);
     })();
+    return () => { active = false; };
   }, []);
 
   async function patchProfile(payload: Record<string, unknown>): Promise<boolean> {
@@ -134,10 +152,13 @@ export default function SettingsPage() {
   }
 
   async function pickAccent(color: string) {
+    // Update the interface and local preference immediately; persist in background.
     setAccent(color);
     applyAccent(color);
-    await patchProfile({ accentColor: color.toLowerCase() });
-    setMsg(t("profile_saved"));
+    setMsg(null);
+    const saved = await patchProfile({ accentColor: color.toLowerCase() });
+    if (saved) setMsg(t("profile_saved"));
+    else setErr(t("error_generic"));
   }
 
   async function onPhotoSelected(file: File | undefined) {
