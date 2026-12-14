@@ -1,0 +1,40 @@
+import { z } from "zod";
+
+export const registerSchema = z.object({
+  name: z.string().min(2).max(60),
+  email: z.string().email().toLowerCase(),
+  password: z.string().min(8).max(100),
+});
+
+export const loginSchema = z.object({
+  email: z.string().email().toLowerCase(),
+  password: z.string().min(1),
+});
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().email().toLowerCase(),
+});
+
+export const resetPasswordSchema = z.object({
+  token: z.string().min(10),
+  password: z.string().min(8).max(100),
+});
+
+export const createLinkSchema = z.object({
+  originalUrl: z.string().url(),
+  title: z.string().max(200).optional().nullable(),
+  notes: z.string().max(2000).optional().nullable(),
+  collectionId: z.string().optional().nullable(),
+  tags: z.array(z.string().min(1).max(40)).max(10).optional().default([]),
+  isFavorite: z.boolean().optional().default(false),
+});
+
+export const updateLinkSchema = createLinkSchema.partial().extend({
+  isActive: z.boolean().optional(),
+});
+
+export const collectionSchema = z.object({
+  name: z.string().min(1).max(60),
+  description: z.string().max(300).optional().nullable(),
+  color: z.string().max(20).optional().nullable(),
+});
