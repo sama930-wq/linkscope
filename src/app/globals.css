@@ -52,7 +52,7 @@ html[lang="ar"] { --font-main: var(--font-arabic); }
 /* Apply user-selected accent colours in one frame; don't tween through mixed colours. */
 .accent-instant, .accent-instant * { transition: none !important; }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; overflow-x: clip; width: 100%; }
+html { scroll-behavior: auto; background: var(--bg); overflow-x: hidden; overflow-x: clip; width: 100%; }
 body { margin: 0; width: 100%; background: var(--bg); color: var(--fg); font-family: var(--font-main), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; overflow-x: clip; animation: fadeIn .4s ease both; transition: background-color .3s ease, color .3s ease; }
 /* Painted as a fixed layer so the theme colour always covers the whole
    visual viewport, even while the browser is settling after a resize. */
@@ -313,18 +313,6 @@ body.intro-lock { overflow: hidden; }
   .ls-uiverse-loader__writing { animation:none; stroke-dashoffset:0; fill:#ef4444; }
   .intro-ar, .intro-bar, .intro-tag { animation:none; opacity:1; }
   .intro-bar i { animation:none; width:100%; }
-}
-
-/* ------------------------------------------------------------------ */
-/* Page transitions                                                    */
-/* ------------------------------------------------------------------ */
-.page-transition { animation: pageIn .42s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes pageIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-transition { animation: none; }
 }
 
 /* ------------------------------------------------------------------ */
