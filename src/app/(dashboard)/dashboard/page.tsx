@@ -40,7 +40,7 @@ export default function DashboardPage() {
     (async () => {
       try {
         const [oRes, lRes] = await Promise.all([
-          fetch("/api/analytics/overview?range=7d"),
+          fetch("/api/analytics/overview?range=7d&summary=1"),
           fetch("/api/links?limit=5&sort=newest"),
         ]);
         const o = await oRes.json();
