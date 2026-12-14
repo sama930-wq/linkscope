@@ -168,7 +168,7 @@ export default function SettingsPage() {
         setImage(cropped);
         setPendingPhoto(null);
         setMsg(t("profile_saved"));
-        try { await update({ image: cropped }); } catch {}
+        // Keep the avatar in the profile database, never in the auth cookie.
       }
     } catch {
       setErr(t("photo_hint"));
@@ -182,9 +182,7 @@ export default function SettingsPage() {
     setPendingPhoto(null);
     if (await patchProfile({ image: null })) {
       setMsg(t("profile_saved"));
-      try {
-        await update({ image: null });
-      } catch {}
+      // Keep the avatar in the profile database, never in the auth cookie.
     }
   }
 
