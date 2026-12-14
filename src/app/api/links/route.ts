@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, after } from "next/server";
 import { db } from "@/lib/db";
 import { ok, fail } from "@/lib/api-response";
 import { requireUser } from "@/lib/auth-guard";
@@ -109,54 +109,54 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // best-effort metadata + health check (sync for simplicity; can be async/queue in prod)
-    try {
-      const meta = await extractMetadata(link.originalUrl);
-      await db.link.update({
-        where: { id: link.id },
-        data: {
-          title: data.title || meta.title || link.title,
-          description: meta.description,
-          imageUrl: meta.imageUrl,
-          faviconUrl: meta.faviconUrl,
-          siteName: meta.siteName,
-        },
-      });
-    } catch (e) {
-      console.warn("metadata extraction failed", e);
-    }
+    // Return the newly-created link immediately. Metadata extraction and
+    // health checks can require several external requests, so run them after
+    // the response instead of keeping the user's create form waiting.
+    after(async () => {
+      try {
+        const meta = await extractMetadata(link.originalUrl);
+        await db.link.update({
+          where: { id: link.id },
+          data: {
+            title: data.title || meta.title || link.title,
+            description: meta.description,
+            imageUrl: meta.imageUrl,
+            faviconUrl: meta.faviconUrl,
+            siteName: meta.siteName,
+          },
+        });
+      } catch (e) {
+        console.warn("metadata extraction failed", e);
+      }
 
-    try {
-      const health = await checkLinkHealth(link.originalUrl);
-      await db.link.update({
-        where: { id: link.id },
-        data: {
-          status: health.status,
-          lastCheckedAt: new Date(),
-          lastStatusCode: health.statusCode,
-          lastResponseMs: health.responseMs,
-        },
-      });
-      await db.linkCheck.create({
-        data: {
-          linkId: link.id,
-          status: health.status,
-          statusCode: health.statusCode,
-          responseMs: health.responseMs,
-          finalUrl: health.finalUrl,
-          redirectCount: health.redirectCount,
-          error: health.error,
-        },
-      });
-    } catch (e) {
-      console.warn("health check failed", e);
-    }
-
-    const full = await db.link.findUnique({
-      where: { id: link.id },
-      include: { collection: { select: { id: true, name: true, color: true } }, tags: { include: { tag: true } } },
+      try {
+        const health = await checkLinkHealth(link.originalUrl);
+        await db.link.update({
+          where: { id: link.id },
+          data: {
+            status: health.status,
+            lastCheckedAt: new Date(),
+            lastStatusCode: health.statusCode,
+            lastResponseMs: health.responseMs,
+          },
+        });
+        await db.linkCheck.create({
+          data: {
+            linkId: link.id,
+            status: health.status,
+            statusCode: health.statusCode,
+            responseMs: health.responseMs,
+            finalUrl: health.finalUrl,
+            redirectCount: health.redirectCount,
+            error: health.error,
+          },
+        });
+      } catch (e) {
+        console.warn("health check failed", e);
+      }
     });
-    return ok(full, 201);
+
+    return ok(link, 201);
   } catch (e: any) {
     console.error("create link error", e);
     return fail("Internal server error", 500, "INTERNAL_ERROR");
