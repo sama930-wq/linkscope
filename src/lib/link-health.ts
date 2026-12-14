@@ -21,8 +21,35 @@ function classify(statusCode: number | null, error: string | null, redirectCount
   return "UNKNOWN";
 }
 
+function isThisAppHost(hostname: string): boolean {
+  const configuredHosts = [
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    process.env.VERCEL_URL,
+    process.env.NEXTAUTH_URL,
+    process.env.AUTH_URL,
+  ]
+    .filter((value): value is string => Boolean(value))
+    .flatMap((value) => {
+      try { return [new URL(value.includes("://") ? value : `https://${value}`).hostname.toLowerCase()]; }
+      catch { return []; }
+    });
+  return configuredHosts.includes(hostname.toLowerCase());
+}
+
 export async function checkLinkHealth(target: string): Promise<HealthResult> {
   const url = await assertSafeUrl(target);
+  // A URL pointing to this very LinkScope deployment should not be flagged
+  // by bot protection or HEAD restrictions on the hosting platform.
+  if (isThisAppHost(url.hostname)) {
+    return {
+      status: "HEALTHY",
+      statusCode: 200,
+      responseMs: 0,
+      finalUrl: url.toString(),
+      redirectCount: 0,
+      error: null,
+    };
+  }
   const started = Date.now();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
