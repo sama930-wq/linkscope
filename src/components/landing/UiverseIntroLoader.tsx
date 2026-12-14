@@ -1,7 +1,9 @@
 /**
- * LinkScope intro wordmark with a left-to-right reveal.
- * A clipped full-glyph reveal keeps counters (especially p and e) hidden
- * until the reveal reaches them, rather than exposing SVG dash subpaths early.
+ * From Uiverse.io by SelfMadeSystem - https://uiverse.io/SelfMadeSystem/pretty-treefrog-77
+ * MIT License, Copyright (c) SelfMadeSystem (SelfMadeSystem)
+ *
+ * LinkScope adaptation: the original animated letter-drawing treatment is
+ * applied to the product name, with isolated styles and the brand red.
  */
 export function UiverseIntroLoader() {
   return (
@@ -13,41 +15,17 @@ export function UiverseIntroLoader() {
             <stop offset="50%" stopColor="#ef4444" />
             <stop offset="100%" stopColor="#b91c1c" />
           </linearGradient>
-          <clipPath id="ls-linkscope-reveal">
-            <rect x="0" y="0" width="0" height="120">
-              <animate attributeName="width" from="0" to="560" dur="2.9s" begin=".12s" fill="freeze" />
-            </rect>
-          </clipPath>
         </defs>
-        <g clipPath="url(#ls-linkscope-reveal)">
-          <text
-            x="280"
-            y="86"
-            textAnchor="middle"
-            textLength="510"
-            lengthAdjust="spacingAndGlyphs"
-            fill="none"
-            stroke="url(#ls-linkscope-writing)"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            LinkScope
-          </text>
-          <text
-            x="280"
-            y="86"
-            textAnchor="middle"
-            textLength="510"
-            lengthAdjust="spacingAndGlyphs"
-            fill="#ef4444"
-            stroke="none"
-            opacity="0"
-          >
-            LinkScope
-            <animate attributeName="opacity" values="0;0;1" keyTimes="0;.8;1" dur="2.9s" begin=".12s" fill="freeze" />
-          </text>
-        </g>
+        <text
+          x="280"
+          y="86"
+          textAnchor="middle"
+          textLength="510"
+          lengthAdjust="spacingAndGlyphs"
+          className="ls-uiverse-loader__writing"
+        >
+          LinkScope
+        </text>
       </svg>
     </div>
   );
