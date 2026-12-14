@@ -26,6 +26,11 @@ export const authConfig = {
         token.role = (user as { role?: "USER" | "ADMIN" }).role ?? "USER";
         token.image = getCookieSafeImage((user as { image?: string | null }).image);
       }
+      // Auth.js stores the provider image in `token.picture` by default.
+      // Sanitize both standard and legacy image fields on every callback so a
+      // previously-issued token cannot keep a large data URL in its cookie.
+      token.picture = getCookieSafeImage(token.picture);
+      token.image = getCookieSafeImage(token.image);
       // Keep avatar data URLs out of JWT cookies; the profile endpoint reads them from the database.
       if (trigger === "update" && session && typeof session === "object") {
         if ("name" in session && typeof (session as { name?: unknown }).name === "string") {
@@ -38,7 +43,7 @@ export const authConfig = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = (token.role as "USER" | "ADMIN") ?? "USER";
-        session.user.image = token.image ?? null;
+        session.user.image = token.picture ?? token.image ?? null;
       }
       return session;
     },
