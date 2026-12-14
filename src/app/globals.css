@@ -253,43 +253,26 @@ body.intro-lock { overflow: hidden; }
 .intro-inner { display: flex; flex-direction: column; align-items: center; gap: 20px; position: relative; padding: 24px; max-width: min(100vw, 560px); text-align: center; }
 @media (max-width: 520px) {
   .intro-inner { gap: 16px; padding: 20px; }
-  .ls-uiverse-loader { transform:scale(.66); margin:-2px 0; }
-  .ls-uiverse-loader__glyph { width:48px; height:48px; }
-  .intro-skip-btn { margin-top: 2px; min-height: 40px; }
+  .ls-uiverse-loader { display:flex; align-items:center; justify-content:center; width:min(560px, 88vw); margin:.35em 0; filter:drop-shadow(0 10px 24px rgba(220,38,38,.18)); }
+.ls-uiverse-loader__word { display:block; width:100%; height:auto; overflow:visible; }
+.ls-uiverse-loader__writing {
+  font-family: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 82px;
+  font-weight: 800;
+  letter-spacing: -2px;
+  fill: transparent;
+  stroke: url(#ls-linkscope-writing);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+  animation: lsLinkScopeWrite 2.9s cubic-bezier(.65,0,.35,1) .12s forwards;
 }
-.ls-uiverse-loader { display:flex; align-items:center; justify-content:center; gap:7px; margin:.25em 0; transform:scale(.78); transform-origin:center; filter:drop-shadow(0 10px 22px rgba(220,38,38,.16)); }
-.ls-uiverse-loader__defs { position:absolute; }
-.ls-uiverse-loader__glyph { display:inline-block; width:54px; height:54px; overflow:visible; }
-.ls-uiverse-loader__dash { animation:lsLoaderDashArray 2s ease-in-out infinite,lsLoaderDashOffset 2s linear infinite; }
-.ls-uiverse-loader__spin { animation:lsLoaderSpinDashArray 2s ease-in-out infinite,lsLoaderSpin 8s ease-in-out infinite,lsLoaderDashOffset 2s linear infinite; transform-origin:center; }
-@keyframes lsLoaderDashArray { 0%{stroke-dasharray:0 1 359 0} 50%{stroke-dasharray:0 359 1 0} 100%{stroke-dasharray:359 1 0 0} }
-@keyframes lsLoaderSpinDashArray { 0%{stroke-dasharray:270 90} 50%{stroke-dasharray:0 360} 100%{stroke-dasharray:270 90} }
-@keyframes lsLoaderDashOffset { 0%{stroke-dashoffset:365} 100%{stroke-dashoffset:5} }
-@keyframes lsLoaderSpin { 0%{rotate:0deg} 12.5%,25%{rotate:270deg} 37.5%,50%{rotate:540deg} 62.5%,75%{rotate:810deg} 87.5%,100%{rotate:1080deg} }
-.intro-word { display: flex; justify-content: center; align-items: baseline; min-height: 1.15em; padding: 6px 4px; }
-.intro-type-wrap { display: inline-grid; direction: ltr; }
-.intro-type-ghost,
-.intro-type {
-  grid-area: 1 / 1;
-  font-family: var(--font-script), var(--font-display), cursive;
-  font-size: clamp(54px, 8vw, 88px);
-  line-height: 1.12;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: #ef4444;
-  white-space: nowrap;
-}
-.intro-type-ghost { visibility: hidden; }
-.intro-type { display: inline-flex; align-items: baseline; }
-.intro-caret {
-  display: inline-block;
-  align-self: center;
-  width: 2px;
-  height: .8em;
-  margin-inline-start: 5px;
-  border-radius: 2px;
-  background: #ef4444;
-  animation: caretBlink 1.05s steps(1) infinite;
+@keyframes lsLinkScopeWrite {
+  0% { stroke-dashoffset: 1200; fill: transparent; }
+  76% { stroke-dashoffset: 0; fill: transparent; }
+  100% { stroke-dashoffset: 0; fill: #ef4444; }
 }
 .intro-ar { font-family: var(--font-brand-ar), var(--font-arabic), sans-serif; font-size: 19px; font-weight: 600; color: #c9c9d1; opacity: 0; animation: introFade .45s 1.1s forwards; }
 .intro-bar { width: 168px; height: 2px; background: #232329; border-radius: 2px; overflow: hidden; opacity: 0; animation: introFade .25s .55s forwards; }
@@ -324,8 +307,9 @@ body.intro-lock { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .intro-overlay { animation: none; }
-  .ls-uiverse-loader__dash, .ls-uiverse-loader__spin, .intro-ar, .intro-bar, .intro-bar i, .intro-tag, .intro-caret { animation: none; transform: none; opacity: 1; stroke-dashoffset: 0; }
-  .intro-bar i { width: 100%; }
+  .ls-uiverse-loader__writing { animation:none; stroke-dashoffset:0; fill:#ef4444; }
+  .intro-ar, .intro-bar, .intro-tag { animation:none; opacity:1; }
+  .intro-bar i { animation:none; width:100%; }
 }
 
 /* ------------------------------------------------------------------ */
