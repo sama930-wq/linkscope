@@ -253,7 +253,8 @@ body.intro-lock { overflow: hidden; }
 .intro-inner { display: flex; flex-direction: column; align-items: center; gap: 20px; position: relative; padding: 24px; max-width: min(100vw, 560px); text-align: center; }
 @media (max-width: 520px) {
   .intro-inner { gap: 16px; padding: 20px; }
-  .ls-uiverse-loader { display:flex; align-items:center; justify-content:center; width:min(560px, 88vw); margin:.35em 0; filter:drop-shadow(0 10px 24px rgba(220,38,38,.18)); }
+}
+.ls-uiverse-loader { display:flex; align-items:center; justify-content:center; width:min(560px, 88vw); margin:.35em 0; filter:drop-shadow(0 10px 24px rgba(220,38,38,.18)); }
 .ls-uiverse-loader__word { display:block; width:100%; height:auto; overflow:visible; }
 .ls-uiverse-loader__writing {
   font-family: var(--font-display), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
