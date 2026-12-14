@@ -80,8 +80,8 @@ export function AnimatedBackground() {
         }
       }
 
-      const lineColor = dark ? "239,68,68" : "220,38,38";
-      const dotColor = dark ? "255,255,255" : "17,17,17";
+      const lineColor = dark ? "239,68,68" : "225,29,72";
+      const dotColor = dark ? "255,255,255" : "39,39,42";
       const maxDist = 118;
 
       for (let i = 0; i < particles.length; i++) {
@@ -94,7 +94,9 @@ export function AnimatedBackground() {
           if (dist2 < maxDist * maxDist) {
             const opacity =
               (1 - Math.sqrt(dist2) / maxDist) *
-              (dark ? 0.3 : 0.2) *
+              // The white page needs a little more contrast than the dark one
+              // for the constellation to stay visible.
+              (dark ? 0.3 : 0.32) *
               Math.min(a.z, b.z);
             context.strokeStyle = `rgba(${lineColor},${opacity})`;
             context.lineWidth = 0.7;
@@ -113,7 +115,7 @@ export function AnimatedBackground() {
         context.arc(x, y, p.r, 0, Math.PI * 2);
         context.fillStyle = p.red
           ? `rgba(${lineColor},${0.35 + p.z * 0.5})`
-          : `rgba(${dotColor},${(dark ? 0.12 : 0.09) + p.z * (dark ? 0.3 : 0.2)})`;
+          : `rgba(${dotColor},${(dark ? 0.12 : 0.18) + p.z * (dark ? 0.3 : 0.32)})`;
         context.fill();
         if (p.red) {
           context.beginPath();
