@@ -32,7 +32,10 @@ export async function POST(req: NextRequest) {
     const base = process.env.APP_URL || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     const resetUrl = `${base}/reset-password?token=${token}`;
     // In production you'd email this. For the challenge/demo we log it.
-    console.log("[LinkScope] Password reset link for", email, ":", resetUrl);
+    // Never log live reset tokens in production (logs are retained/shared).
+    if (process.env.NODE_ENV !== "production") {
+      console.log("[LinkScope] Password reset link for", email, ":", resetUrl);
+    }
 
     return ok({ sent: true, devResetUrl: process.env.NODE_ENV !== "production" ? resetUrl : undefined });
   } catch (e) {

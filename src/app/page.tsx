@@ -30,16 +30,16 @@ export default function Home() {
       <div className="hero-glow" />
       <header className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 0", position: "relative", zIndex: 2 }}>
         <Logo />
-        <nav className="hide-mobile" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <nav className="hide-mobile landing-center-nav" style={{ display: "flex", gap: 6, alignItems: "center" }}>
           <a className="nav-link" href="#features">{t("nav_features")}</a>
           <a className="nav-link" href="#how">{t("nav_how")}</a>
           <a className="nav-link" href="/login">{t("nav_signin")}</a>
         </nav>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <LangToggle />
-          <ThemeToggle />
+          <span className="hide-xs" style={{ display: "inline-flex" }}><ThemeToggle /></span>
           <Link href="/login" className="btn btn-secondary hide-mobile" style={{ padding: "10px 16px" }}>{t("nav_signin")}</Link>
-          <Link href="/register" className="btn btn-primary" style={{ padding: "10px 18px" }}>{t("nav_signup")}</Link>
+          <Link href="/register" className="btn btn-primary nav-cta" style={{ padding: "10px 18px" }}>{t("nav_signup")}</Link>
         </div>
       </header>
 
@@ -67,7 +67,7 @@ export default function Home() {
                 <span style={{ width: 10, height: 10, borderRadius: 999, background: "#28c840" }} />
                 <span style={{ marginInlineStart: 12, fontSize: 12, color: "var(--muted)", fontFamily: "ui-monospace, monospace" }}>linkscope.app/dashboard</span>
               </div>
-              <div style={{ padding: 24, display: "grid", gridTemplateColumns: "repeat(4, minmax(0,1fr))", gap: 14, background: "var(--bg)" }}>
+              <div className="preview-stats" style={{ padding: 24, background: "var(--bg)" }}>
                 {[
                   { l: t("preview_total"), v: "128" },
                   { l: t("preview_clicks"), v: "24.3K" },

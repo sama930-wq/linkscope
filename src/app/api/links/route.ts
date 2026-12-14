@@ -150,6 +150,7 @@ export async function POST(req: NextRequest) {
     return ok(full, 201);
   } catch (e: any) {
     console.error("create link error", e);
-    return fail(e?.message || "Internal server error", 500, "INTERNAL_ERROR");
+    console.error("create link error", e);
+    return fail("Internal server error", 500, "INTERNAL_ERROR");
   }
 }

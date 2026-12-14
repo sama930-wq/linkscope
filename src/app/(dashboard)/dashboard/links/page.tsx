@@ -178,14 +178,14 @@ export default function LinksPage() {
                   <th>{t("short_link")}</th>
                   <th>{t("status")}</th>
                   <th>{t("clicks")}</th>
-                  <th>{t("last_checked")}</th>
+                  <th className="col-checked">{t("last_checked")}</th>
                   <th>{t("actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((l) => (
                   <tr key={l.id}>
-                    <td style={{ minWidth: 260 }}>
+                    <td className="link-title-cell" style={{ minWidth: 260 }}>
                       <div style={{ fontWeight: 700, marginBottom: 4 }}>{l.title || l.originalUrl}</div>
                       <a href={l.originalUrl} target="_blank" rel="noreferrer" style={{ color: "var(--muted)", fontSize: 12, wordBreak: "break-all" }}>{l.originalUrl}</a>
                       <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
@@ -198,7 +198,7 @@ export default function LinksPage() {
                     </td>
                     <td>{statusBadge(l.status, t)}</td>
                     <td style={{ fontWeight: 700 }}>{formatNumber(l.clickCount)}</td>
-                    <td style={{ color: "var(--muted)", fontSize: 13, whiteSpace: "nowrap" }}>{l.lastCheckedAt ? formatDateTime(l.lastCheckedAt) : t("never")}</td>
+                    <td className="col-checked" style={{ color: "var(--muted)", fontSize: 13, whiteSpace: "nowrap" }}>{l.lastCheckedAt ? formatDateTime(l.lastCheckedAt) : t("never")}</td>
                     <td>
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", minWidth: 280 }}>
                         <button className="btn btn-secondary" style={{ padding: "8px 10px" }} onClick={()=>copyShort(l.shortCode)}>{t("copy")}</button>

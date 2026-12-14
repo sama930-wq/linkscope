@@ -2,17 +2,17 @@ import { z } from "zod";
 
 export const registerSchema = z.object({
   name: z.string().min(2).max(60),
-  email: z.string().email().toLowerCase(),
+  email: z.string().trim().email().toLowerCase(),
   password: z.string().min(8).max(100),
 });
 
 export const loginSchema = z.object({
-  email: z.string().email().toLowerCase(),
+  email: z.string().trim().email().toLowerCase(),
   password: z.string().min(1),
 });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().email().toLowerCase(),
+  email: z.string().trim().email().toLowerCase(),
 });
 
 export const resetPasswordSchema = z.object({
