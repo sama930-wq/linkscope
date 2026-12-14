@@ -3,7 +3,7 @@
 Smart link intelligence platform: save links, extract metadata, generate short URLs + QR codes, monitor link health, and track privacy-first click analytics. Built as a real full-stack app (Next.js + PostgreSQL) for the Software Team Challenge.
 
 ## Live / Demo
-- Live: https://linkscope-beryl.vercel.app (reference deployment)
+- Live: https://linkscope-kappa.vercel.app
 - Demo: `demo@linkscope.dev` / `DemoUser123!`
 
 > If you deploy your own copy, update these links.
