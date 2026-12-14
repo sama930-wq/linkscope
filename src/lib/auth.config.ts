@@ -7,7 +7,10 @@ import type { NextAuthConfig } from "next-auth";
  */
 export const authConfig = {
   pages: { signIn: "/login" },
-  session: { strategy: "jwt" },
+  // Keep the user signed in for 30 days with Auth.js HttpOnly cookies.
+  // Auth.js automatically enables Secure cookies on HTTPS deployments.
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  jwt: { maxAge: 30 * 24 * 60 * 60 },
   providers: [],
   callbacks: {
     async jwt({ token, user, trigger, session }) {

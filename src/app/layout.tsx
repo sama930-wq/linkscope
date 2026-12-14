@@ -67,21 +67,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // wrong theme and replaying the intro).
   const cookieStore = await cookies();
   const isDark = cookieStore.get("ls-theme")?.value === "dark";
-  const accentRaw = cookieStore.get("ls-accent")?.value;
-  const accent = accentRaw && /^#[0-9a-fA-F]{6}$/.test(accentRaw) ? accentRaw : undefined;
 
   return (
     <html
       lang={lang}
       dir={dir}
       suppressHydrationWarning
-      style={accent ? ({ "--accent-user": accent } as React.CSSProperties) : undefined}
       className={`${inter.variable} ${plexArabic.variable} ${workSans.variable} ${greatVibes.variable} ${reemKufi.variable} ${lang === "ar" ? "lang-ar" : "lang-en"}${isDark ? " dark" : ""}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme');if(!t){try{t=localStorage.getItem('ls-theme');}catch(e){}}var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var nav=performance.getEntriesByType('navigation')[0];var nt=nav?nav.type:'navigate';var sup=null;try{sup=sessionStorage.getItem('ls-intro-suppress');sessionStorage.removeItem('ls-intro-seen');}catch(e){}var ref='';try{ref=document.referrer?new URL(document.referrer).pathname:''}catch(e){}var came=nt!=='reload'&&/^\\/(login|register|forgot-password|dashboard|admin)/.test(ref)&&ref!==location.pathname;var play=!(rm||nt==='back_forward'||sup||seen||came)&&location.pathname==='/';window.__lsInitialPath=location.pathname;window.__lsIntroRun=play;if(!play){document.documentElement.classList.add('intro-skip');}else{document.documentElement.classList.add('intro-run');}if(sup){try{sessionStorage.removeItem('ls-intro-suppress');}catch(e){}}if(m('ls-intro-seen')!==null){document.cookie='ls-intro-seen=; path=/; max-age=0; samesite=lax';}}catch(e){}})();`,
+            __html: `(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme');if(!t){try{t=localStorage.getItem('ls-theme');}catch(e){}}var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;var nav=performance.getEntriesByType('navigation')[0];var nt=nav?nav.type:'navigate';var sup=null;try{sup=sessionStorage.getItem('ls-intro-suppress');var seen=sessionStorage.getItem('ls-intro-seen');}catch(e){}var ref='';try{ref=document.referrer?new URL(document.referrer).pathname:''}catch(e){}var came=nt!=='reload'&&/^\\/(login|register|forgot-password|dashboard|admin)/.test(ref)&&ref!==location.pathname;var play=!(rm||nt==='back_forward'||sup||seen||came)&&location.pathname==='/';window.__lsInitialPath=location.pathname;window.__lsIntroRun=play;if(!play){document.documentElement.classList.add('intro-skip');}else{document.documentElement.classList.add('intro-run');}if(sup){try{sessionStorage.removeItem('ls-intro-suppress');}catch(e){}}if(m('ls-intro-seen')!==null){document.cookie='ls-intro-seen=; path=/; max-age=0; samesite=lax';}}catch(e){}})();`,
           }}
         />
       </head>

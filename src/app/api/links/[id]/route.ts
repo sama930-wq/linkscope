@@ -41,7 +41,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
   if (data.originalUrl) { const safe = await assertSafeUrl(data.originalUrl); update.originalUrl = safe.toString(); }
   if (data.title !== undefined) update.title = data.title;
   if (data.notes !== undefined) update.notes = data.notes;
-  if (data.collectionId !== undefined) update.collectionId = data.collectionId || null;
+  if (data.collectionId !== undefined) {
+    if (data.collectionId) {
+      const collection = await db.collection.findFirst({
+        where: { id: data.collectionId, userId: owned.link!.userId },
+        select: { id: true },
+      });
+      if (!collection) return fail("Collection not found", 404, "NOT_FOUND");
+    }
+    update.collectionId = data.collectionId || null;
+  }
   if (data.isFavorite !== undefined) update.isFavorite = data.isFavorite;
   if (data.isActive !== undefined) update.isActive = data.isActive;
 

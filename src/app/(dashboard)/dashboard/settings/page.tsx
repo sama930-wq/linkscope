@@ -9,10 +9,10 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 function applyAccent(color: string | null) {
   const root = document.documentElement;
   if (color && HEX_COLOR.test(color)) {
-    root.style.setProperty("--accent-user", color);
+    root.style.setProperty("--accent-custom", color);
     document.cookie = `ls-accent=${encodeURIComponent(color)}; path=/; max-age=31536000; samesite=lax`;
   } else {
-    root.style.removeProperty("--accent-user");
+    root.style.removeProperty("--accent-custom");
     document.cookie = "ls-accent=; path=/; max-age=0; samesite=lax";
   }
 }
@@ -41,14 +41,39 @@ async function fileToDataUrl(file: File): Promise<string> {
   }
 }
 
+async function cropImage(dataUrl: string, x: number, y: number, zoom: number): Promise<string> {
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("image"));
+    image.src = dataUrl;
+  });
+  const base = Math.min(img.naturalWidth, img.naturalHeight);
+  const size = base / zoom;
+  const sx = (img.naturalWidth - size) * (x / 100);
+  const sy = (img.naturalHeight - size) * (y / 100);
+  const canvas = document.createElement("canvas");
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("canvas");
+  ctx.drawImage(img, sx, sy, size, size, 0, 0, 512, 512);
+  return canvas.toDataURL("image/jpeg", 0.86);
+}
+
 export default function SettingsPage() {
-  const { t, dir, apiError } = useLanguage();
+  const { t, dir, lang, apiError } = useLanguage();
   const { update } = useSession();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [bio, setBio] = useState("");
   const [password, setPassword] = useState("");
   const [image, setImage] = useState<string | null>(null);
+  const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
+  const [cropX, setCropX] = useState(50);
+  const [cropY, setCropY] = useState(50);
+  const [cropZoom, setCropZoom] = useState(1);
+  const [photoSaving, setPhotoSaving] = useState(false);
   const [accent, setAccent] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -119,26 +144,42 @@ export default function SettingsPage() {
     if (!file) return;
     setErr(null);
     setMsg(null);
-    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) || file.size > 10 * 1024 * 1024) {
       setErr(t("photo_hint"));
       return;
     }
     try {
-      const dataUrl = await fileToDataUrl(file);
-      setImage(dataUrl);
-      if (await patchProfile({ image: dataUrl })) {
-        setMsg(t("profile_saved"));
-        try {
-          await update({ image: dataUrl });
-        } catch {}
-      }
+      setPendingPhoto(await fileToDataUrl(file));
+      setCropX(50);
+      setCropY(50);
+      setCropZoom(1);
     } catch {
       setErr(t("photo_hint"));
     }
   }
 
+  async function saveCroppedPhoto() {
+    if (!pendingPhoto) return;
+    setPhotoSaving(true);
+    setErr(null);
+    try {
+      const cropped = await cropImage(pendingPhoto, cropX, cropY, cropZoom);
+      if (await patchProfile({ image: cropped })) {
+        setImage(cropped);
+        setPendingPhoto(null);
+        setMsg(t("profile_saved"));
+        try { await update({ image: cropped }); } catch {}
+      }
+    } catch {
+      setErr(t("photo_hint"));
+    } finally {
+      setPhotoSaving(false);
+    }
+  }
+
   async function removePhoto() {
     setImage(null);
+    setPendingPhoto(null);
     if (await patchProfile({ image: null })) {
       setMsg(t("profile_saved"));
       try {
@@ -219,6 +260,39 @@ export default function SettingsPage() {
                 </div>
               </div>
             </div>
+
+            {pendingPhoto && (
+              <section className="avatar-editor" aria-label={lang === "ar" ? "تعديل الصورة" : "Crop profile photo"}>
+                <div className="avatar-editor-controls">
+                  <strong>{lang === "ar" ? "اختاري الجزء اللي هيظهر" : "Choose the visible part"}</strong>
+                  <label className="label">
+                    <span>{lang === "ar" ? "يمين / شمال" : "Horizontal position"}</span>
+                    <input className="avatar-range" type="range" min={0} max={100} value={cropX} onChange={(e) => setCropX(Number(e.target.value))} />
+                  </label>
+                  <label className="label">
+                    <span>{lang === "ar" ? "فوق / تحت" : "Vertical position"}</span>
+                    <input className="avatar-range" type="range" min={0} max={100} value={cropY} onChange={(e) => setCropY(Number(e.target.value))} />
+                  </label>
+                  <label className="label">
+                    <span>{lang === "ar" ? "التقريب" : "Zoom"}</span>
+                    <input className="avatar-range" type="range" min={1} max={2.5} step={0.05} value={cropZoom} onChange={(e) => setCropZoom(Number(e.target.value))} />
+                  </label>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    <button type="button" className="btn btn-primary" disabled={photoSaving} onClick={() => void saveCroppedPhoto()}>
+                      {photoSaving ? t("saving") : (lang === "ar" ? "حفظ الصورة" : "Save photo")}
+                    </button>
+                    <button type="button" className="btn btn-secondary" onClick={() => setPendingPhoto(null)}>{t("cancel")}</button>
+                  </div>
+                </div>
+                <div className="avatar-editor-preview">
+                  <div className="avatar-crop-preview">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={pendingPhoto} alt={lang === "ar" ? "معاينة الصورة" : "Avatar preview"} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: `${cropX}% ${cropY}%`, transform: `scale(${cropZoom})`, transition: "transform .18s ease, object-position .18s ease" }} />
+                  </div>
+                  <span className="muted" style={{ fontSize: 12 }}>{lang === "ar" ? "معاينة دائرية" : "Circular preview"}</span>
+                </div>
+              </section>
+            )}
 
             <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
               <label className="label">

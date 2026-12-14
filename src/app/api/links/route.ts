@@ -63,6 +63,15 @@ export async function POST(req: NextRequest) {
     if (!parsed.success) return fail("Invalid input", 400, "VALIDATION_ERROR", parsed.error.flatten());
     const data = parsed.data;
 
+    // A link can only be attached to a collection owned by the signed-in user.
+    if (data.collectionId) {
+      const collection = await db.collection.findFirst({
+        where: { id: data.collectionId, userId: user.id },
+        select: { id: true },
+      });
+      if (!collection) return fail("Collection not found", 404, "NOT_FOUND");
+    }
+
     // SSRF / URL safety
     const safeUrl = await assertSafeUrl(data.originalUrl);
 
@@ -149,7 +158,6 @@ export async function POST(req: NextRequest) {
     });
     return ok(full, 201);
   } catch (e: any) {
-    console.error("create link error", e);
     console.error("create link error", e);
     return fail("Internal server error", 500, "INTERNAL_ERROR");
   }

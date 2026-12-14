@@ -29,10 +29,19 @@ export function ScrollRestoration() {
       if (frame) return;
       frame = window.requestAnimationFrame(save);
     };
+    const saveImmediately = () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      frame = 0;
+      try { sessionStorage.setItem(key, String(window.scrollY)); } catch {}
+    };
 
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("pagehide", saveImmediately);
+    window.addEventListener("beforeunload", saveImmediately);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("pagehide", saveImmediately);
+      window.removeEventListener("beforeunload", saveImmediately);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [pathname]);

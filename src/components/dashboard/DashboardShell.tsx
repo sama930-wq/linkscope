@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
 import { Logo } from "@/components/brand/Logo";
@@ -19,6 +20,26 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const isAdmin = (session?.user as any)?.role === "ADMIN";
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/me")
+      .then((res) => res.ok ? res.json() : null)
+      .then((payload) => {
+        if (!active) return;
+        const color = payload?.data?.accentColor;
+        if (typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color)) {
+          document.documentElement.style.setProperty("--accent-custom", color);
+        } else {
+          document.documentElement.style.removeProperty("--accent-custom");
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      document.documentElement.style.removeProperty("--accent-custom");
+    };
+  }, []);
   const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
   function handleSignOut() {

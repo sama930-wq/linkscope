@@ -44,9 +44,27 @@ export async function checkLinkHealth(target: string): Promise<HealthResult> {
       if (res.status === 405 || res.status === 403) break;
       return { status: classify(res.status, null, redirectCount, Date.now() - started), statusCode: res.status, responseMs: Date.now() - started, finalUrl: current, redirectCount, error: null };
     }
-    // fallback GET
-    const res = await fetch(current, { method: "GET", redirect: "follow", signal: controller.signal, headers: { "user-agent": "LinkScopeBot/1.0" } });
-    return { status: classify(res.status, null, redirectCount, Date.now() - started), statusCode: res.status, responseMs: Date.now() - started, finalUrl: res.url || current, redirectCount, error: null };
+    // Fallback GET also follows redirects manually so every destination is
+    // checked against private-network access rules before the next request.
+    for (let i = 0; i < 5; i++) {
+      const res = await fetch(current, {
+        method: "GET",
+        redirect: "manual",
+        signal: controller.signal,
+        headers: { "user-agent": "LinkScopeBot/1.0" },
+      });
+      if (res.status >= 300 && res.status < 400) {
+        const location = res.headers.get("location");
+        if (!location) {
+          return { status: classify(res.status, null, redirectCount, Date.now() - started), statusCode: res.status, responseMs: Date.now() - started, finalUrl: current, redirectCount, error: null };
+        }
+        redirectCount++;
+        current = (await assertSafeUrl(new URL(location, current).toString())).toString();
+        continue;
+      }
+      return { status: classify(res.status, null, redirectCount, Date.now() - started), statusCode: res.status, responseMs: Date.now() - started, finalUrl: current, redirectCount, error: null };
+    }
+    return { status: "WARNING", statusCode: null, responseMs: Date.now() - started, finalUrl: current, redirectCount, error: "Too many redirects" };
   } catch (e: unknown) {
     const message = e instanceof Error ? e.message : "Request failed";
     return { status: "BROKEN", statusCode: null, responseMs: Date.now() - started, finalUrl: current, redirectCount, error: message };

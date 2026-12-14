@@ -52,10 +52,25 @@ export async function GET() {
 export async function PATCH(req: NextRequest) {
   const { error, user } = await requireUser();
   if (error) return error;
-  const body = await req.json();
+  const contentLength = Number(req.headers.get("content-length") || 0);
+  if (contentLength > 2_500_000) return fail("Request too large", 413, "PAYLOAD_TOO_LARGE");
+  let body: Record<string, unknown>;
+  try {
+    body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return fail("Invalid input", 400, "VALIDATION_ERROR");
+    }
+  } catch {
+    return fail("Invalid input", 400, "VALIDATION_ERROR");
+  }
   const data: { name?: string; bio?: string | null; image?: string | null; accentColor?: string | null; passwordHash?: string } = {};
 
-  if (typeof body.name === "string" && body.name.trim().length >= 2) data.name = body.name.trim().slice(0, 60);
+  if ("name" in body) {
+    if (typeof body.name !== "string" || body.name.trim().length < 2 || body.name.length > 60) {
+      return fail("Invalid name", 400, "VALIDATION_ERROR");
+    }
+    data.name = body.name.trim();
+  }
   if (typeof body.bio === "string" || body.bio === null) data.bio = body.bio ? body.bio.slice(0, 300) : null;
 
   if ("image" in body) {
@@ -73,7 +88,10 @@ export async function PATCH(req: NextRequest) {
     }
   }
 
-  if (typeof body.password === "string" && body.password.length >= 8) {
+  if ("password" in body) {
+    if (typeof body.password !== "string" || body.password.length < 8 || body.password.length > 100) {
+      return fail("Password must be between 8 and 100 characters", 400, "VALIDATION_ERROR");
+    }
     data.passwordHash = await bcrypt.hash(body.password, 12);
   }
 
