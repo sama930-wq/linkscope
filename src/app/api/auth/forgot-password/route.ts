@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { ok, fail } from "@/lib/api-response";
 import { forgotPasswordSchema } from "@/lib/validators";
 import { randomBytes, createHash } from "crypto";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,6 +11,15 @@ export async function POST(req: NextRequest) {
     const parsed = forgotPasswordSchema.safeParse(body);
     if (!parsed.success) return fail("Invalid input", 400, "VALIDATION_ERROR");
     const { email } = parsed.data;
+    const ip = clientIp(req);
+    // Rate-limited, but always answer the same generic success so the
+    // response never reveals whether an account exists.
+    if (
+      !rateLimit(`forgot:${ip}:${email.toLowerCase()}`, 3, 15 * 60 * 1000) ||
+      !rateLimit(`forgot:ip:${ip}`, 10, 15 * 60 * 1000)
+    ) {
+      return ok({ sent: true });
+    }
     const user = await db.user.findUnique({ where: { email } });
     // Always 200 to avoid leaking account existence
     if (!user) return ok({ sent: true });

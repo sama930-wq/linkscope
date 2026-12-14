@@ -10,10 +10,15 @@ export const authConfig = {
   session: { strategy: "jwt" },
   providers: [],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.id = (user as { id: string }).id;
         token.role = (user as { role?: "USER" | "ADMIN" }).role ?? "USER";
+        token.image = (user as { image?: string | null }).image ?? null;
+      }
+      // Profile edits (e.g. avatar) pushed via `update()` from the client.
+      if (trigger === "update" && session && typeof session === "object" && "image" in session) {
+        token.image = (session as { image?: string | null }).image ?? null;
       }
       return token;
     },
@@ -21,6 +26,7 @@ export const authConfig = {
       if (session.user) {
         session.user.id = token.id as string;
         session.user.role = (token.role as "USER" | "ADMIN") ?? "USER";
+        session.user.image = token.image ?? null;
       }
       return session;
     },

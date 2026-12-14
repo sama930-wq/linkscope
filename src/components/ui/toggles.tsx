@@ -15,6 +15,9 @@ export function ThemeToggle() {
     setDark(next);
     document.documentElement.classList.toggle("dark", next);
     localStorage.setItem("ls-theme", next ? "dark" : "light");
+    // Cookie mirror so the server renders the correct theme on refresh
+    // (no light/dark flash) — see RootLayout.
+    document.cookie = `ls-theme=${next ? "dark" : "light"}; path=/; max-age=31536000; samesite=lax`;
   }
   if (!mounted) return <div style={{ width: 38, height: 38 }} />;
   return (

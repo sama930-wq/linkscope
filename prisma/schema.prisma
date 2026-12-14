@@ -37,6 +37,7 @@ model User {
   passwordHash  String
   role          Role      @default(USER)
   image         String?
+  accentColor   String?
   bio           String?
   emailVerified DateTime?
   createdAt     DateTime  @default(now())

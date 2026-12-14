@@ -33,6 +33,9 @@ export function Intro() {
     try {
       sessionStorage.setItem("ls-intro-seen", "1");
     } catch {}
+    // Session cookie mirrors the flag so the server-rendered <html> keeps
+    // `intro-skip` across refreshes / soft navigations.
+    document.cookie = "ls-intro-seen=1; path=/; samesite=lax";
     timers.current.push(window.setTimeout(() => setPhase("done"), LEAVE_MS));
   }
 
@@ -55,7 +58,14 @@ export function Intro() {
 
     window.addEventListener("ls:replay-intro", onReplay);
 
-    if (document.documentElement.classList.contains("intro-skip")) {
+    let seen = document.documentElement.classList.contains("intro-skip");
+    if (!seen) {
+      try {
+        seen = !!sessionStorage.getItem("ls-intro-seen");
+      } catch {}
+    }
+    if (seen) {
+      document.documentElement.classList.add("intro-skip");
       setPhase("done");
     } else {
       document.body.classList.add("intro-lock");

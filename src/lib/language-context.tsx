@@ -129,6 +129,13 @@ const dict: Record<Lang, Dict> = {
     new_password: "New password (optional)",
     save_changes: "Save changes",
     profile_saved: "Profile saved.",
+    appearance: "Appearance",
+    accent: "Accent color",
+    accent_hint: "Used for buttons and highlights. Pick a preset or any color you like.",
+    custom_color: "Custom",
+    change_photo: "Change photo",
+    remove_photo: "Remove",
+    photo_hint: "PNG, JPG, WebP or GIF — up to 1.5 MB, stored on your account.",
     admin_overview: "Admin overview",
     admin_overview_sub: "Platform-wide statistics and activity.",
     users: "Users",
@@ -348,6 +355,13 @@ const dict: Record<Lang, Dict> = {
     new_password: "كلمة مرور جديدة (اختياري)",
     save_changes: "حفظ التغييرات",
     profile_saved: "تم حفظ الملف الشخصي.",
+    appearance: "المظهر",
+    accent: "لون التمييز",
+    accent_hint: "بيتستخدم في الأزرار والعناصر المميزة. اختار لون جاهز أو أي لون يعجبك.",
+    custom_color: "لون مخصص",
+    change_photo: "غيّر الصورة",
+    remove_photo: "إزالة",
+    photo_hint: "PNG أو JPG أو WebP أو GIF لحد 1.5 MB، وبتتخزن على حسابك بأمان.",
     admin_overview: "نظرة عامة للأدمن",
     admin_overview_sub: "إحصائيات المنصة والنشاط العام.",
     users: "المستخدمون",
@@ -521,6 +535,15 @@ export function LanguageProvider({
     document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
     document.documentElement.classList.toggle("lang-ar", l === "ar");
     document.cookie = `ls-lang=${l}; path=/; max-age=31536000; samesite=lax`;
+    // Re-assert theme/intro classes: a server re-render can replace the
+    // <html> class list, which would otherwise flash the wrong theme.
+    try {
+      const theme = localStorage.getItem("ls-theme");
+      if (theme) document.documentElement.classList.toggle("dark", theme === "dark");
+      if (sessionStorage.getItem("ls-intro-seen")) {
+        document.documentElement.classList.add("intro-skip");
+      }
+    } catch {}
     document.title =
       l === "ar"
         ? "LinkScope — ذكاء الروابط"

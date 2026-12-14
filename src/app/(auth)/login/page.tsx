@@ -12,7 +12,12 @@ function LoginInner() {
   const { t, dir } = useLanguage();
   const router = useRouter();
   const search = useSearchParams();
-  const next = search.get("next") || "/dashboard";
+  const rawNext = search.get("next") || "/dashboard";
+  // Only same-site relative paths (prevent open-redirect abuse).
+  const next =
+    rawNext.startsWith("/") && !rawNext.startsWith("//") && !rawNext.includes("\\")
+      ? rawNext
+      : "/dashboard";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);

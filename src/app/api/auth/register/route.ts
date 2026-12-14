@@ -3,9 +3,13 @@ import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
 import { ok, fail } from "@/lib/api-response";
 import { registerSchema } from "@/lib/validators";
+import { rateLimit, clientIp } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    if (!rateLimit(`register:ip:${clientIp(req)}`, 5, 60 * 60 * 1000)) {
+      return fail("Too many attempts. Try again later.", 429, "RATE_LIMITED");
+    }
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
     if (!parsed.success) {
@@ -15,7 +19,7 @@ export async function POST(req: NextRequest) {
     const existing = await db.user.findUnique({ where: { email } });
     if (existing) return fail("Email already in use", 409, "CONFLICT");
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     const user = await db.user.create({
       data: { name, email, passwordHash },
       select: { id: true, name: true, email: true, role: true, createdAt: true },

@@ -11,6 +11,7 @@ import { Providers } from "@/components/providers";
 import { PageTransition } from "@/components/system/PageTransition";
 import { ScrollRestoration } from "@/components/system/ScrollRestoration";
 import { getRequestLang } from "@/lib/i18n-server";
+import { cookies } from "next/headers";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -59,17 +60,28 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const lang = await getRequestLang();
   const dir = lang === "ar" ? "rtl" : "ltr";
 
+  // Theme / intro / accent are mirrored into cookies so the server-rendered
+  // <html> keeps them across refreshes and soft navigations (React would
+  // otherwise overwrite classes added by the inline script, flashing the
+  // wrong theme and replaying the intro).
+  const cookieStore = await cookies();
+  const isDark = cookieStore.get("ls-theme")?.value === "dark";
+  const introSeen = cookieStore.get("ls-intro-seen")?.value === "1";
+  const accentRaw = cookieStore.get("ls-accent")?.value;
+  const accent = accentRaw && /^#[0-9a-fA-F]{6}$/.test(accentRaw) ? accentRaw : undefined;
+
   return (
     <html
       lang={lang}
       dir={dir}
       suppressHydrationWarning
-      className={`${inter.variable} ${plexArabic.variable} ${workSans.variable} ${greatVibes.variable} ${reemKufi.variable} ${lang === "ar" ? "lang-ar" : "lang-en"}`}
+      style={accent ? ({ "--accent-user": accent } as React.CSSProperties) : undefined}
+      className={`${inter.variable} ${plexArabic.variable} ${workSans.variable} ${greatVibes.variable} ${reemKufi.variable} ${lang === "ar" ? "lang-ar" : "lang-en"}${isDark ? " dark" : ""}${introSeen ? " intro-skip" : ""}`}
     >
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('ls-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var s=sessionStorage.getItem('ls-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(s||rm)document.documentElement.classList.add('intro-skip');}catch(e){}})();`,
+            __html: `(function(){try{var m=function(n){var p=document.cookie.split('; ');for(var i=0;i<p.length;i++){var kv=p[i].split('=');if(kv[0]===n)return kv.slice(1).join('=');}return null;};var t=m('ls-theme')||localStorage.getItem('ls-theme');var d=window.matchMedia('(prefers-color-scheme: dark)').matches;if(t==='dark'||(!t&&d))document.documentElement.classList.add('dark');var s=m('ls-intro-seen')||sessionStorage.getItem('ls-intro-seen');var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;if(s||rm)document.documentElement.classList.add('intro-skip');}catch(e){}})();`,
           }}
         />
       </head>

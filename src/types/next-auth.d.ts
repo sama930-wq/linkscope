@@ -19,5 +19,6 @@ declare module "@auth/core/jwt" {
   interface JWT {
     id?: string;
     role?: "USER" | "ADMIN";
+    image?: string | null;
   }
 }

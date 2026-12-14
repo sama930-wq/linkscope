@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
     if (!record || record.usedAt || record.expiresAt < new Date()) {
       return fail("Invalid or expired reset token", 400, "INVALID_TOKEN");
     }
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, 12);
     await db.$transaction([
       db.user.update({ where: { id: record.userId }, data: { passwordHash } }),
       db.passwordResetToken.update({ where: { id: record.id }, data: { usedAt: new Date() } }),

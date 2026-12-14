@@ -11,7 +11,7 @@ import { usePathname } from "next/navigation";
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const wrapper = useRef<HTMLDivElement | null>(null);
-  const previousPath = useRef(pathname);
+  const previousPath = useRef<string | null>(null);
 
   useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
