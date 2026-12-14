@@ -489,3 +489,16 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
 @media(max-width:420px) {
   .ls-theme-switch { width:62px; height:39.2px; }
 }
+
+
+/* Keep the animated theme switch visible in the compact mobile header. */
+@media (max-width:640px) {
+  .landing-header .landing-theme-toggle {
+    display:inline-flex !important;
+    align-items:center;
+  }
+  .landing-header .landing-theme-toggle .ls-theme-switch {
+    width:62px;
+    height:39.2px;
+  }
+}
