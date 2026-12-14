@@ -506,7 +506,9 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
 
 /* Prevent the moon thumb from overshooting into the neighboring header control. */
 .ls-theme-switch input:checked + svg .ls-theme-switch__button {
-  transform:translate(28px,2.333px);
+  /* The SVG already places the moon at the right side of the track. Moving
+     this whole group again pushes it outside the switch and into nearby icons. */
+  transform:translate(2.333px,2.333px);
 }
 .landing-header-actions .landing-theme-toggle {
   display:inline-flex;
