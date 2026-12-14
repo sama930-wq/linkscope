@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
 import { ThemeToggle, LangToggle } from "@/components/ui/toggles";
 import { useLanguage } from "@/lib/language-context";
 import { Logo } from "@/components/brand/Logo";
@@ -8,6 +9,7 @@ import { Intro } from "@/components/landing/Intro";
 
 export default function Home() {
   const { t, dir, formatNumber } = useLanguage();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const features = [
     { icon: "M3 7h18M3 12h18M3 17h18", t: t("f1_t"), d: t("f1_d") },
     { icon: "M4 7V4h3M20 7V4h-3M4 17v3h3M20 17v3h-3M9 9h6v6H9z", t: t("f2_t"), d: t("f2_d") },
@@ -28,19 +30,28 @@ export default function Home() {
       <AnimatedBackground />
       <div className="landing-content">
       <div className="hero-glow" />
-      <header className="container" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 0", position: "relative", zIndex: 2 }}>
+      <header className="container landing-header">
         <Logo />
-        <nav className="hide-mobile landing-center-nav" style={{ display: "flex", gap: 6, alignItems: "center" }}>
+        <nav className="landing-center-nav" aria-label="Main navigation">
           <a className="nav-link" href="#features" data-glow>{t("nav_features")}</a>
           <a className="nav-link" href="#how" data-glow>{t("nav_how")}</a>
           <a className="nav-link" href="/login" data-glow>{t("nav_signin")}</a>
         </nav>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div className="landing-header-actions">
           <LangToggle />
-          <span className="hide-xs" style={{ display: "inline-flex" }}><ThemeToggle /></span>
-          <Link href="/login" className="btn btn-secondary hide-mobile" data-glow style={{ padding: "10px 16px" }}>{t("nav_signin")}</Link>
-          <Link href="/register" className="btn btn-primary nav-cta" style={{ padding: "10px 18px" }}>{t("nav_signup")}</Link>
+          <span className="landing-theme-toggle"><ThemeToggle /></span>
+          <Link href="/login" className="btn btn-secondary landing-desktop-login" data-glow>{t("nav_signin")}</Link>
+          <Link href="/register" className="btn btn-primary landing-desktop-signup">{t("nav_signup")}</Link>
+          <button type="button" className="landing-menu-toggle" aria-label={mobileMenuOpen ? (dir === "rtl" ? "إغلاق القائمة" : "Close menu") : (dir === "rtl" ? "فتح القائمة" : "Open menu")} aria-expanded={mobileMenuOpen} aria-controls="landing-mobile-menu" onClick={() => setMobileMenuOpen((open) => !open)}>
+            <span /><span /><span />
+          </button>
         </div>
+        <nav id="landing-mobile-menu" className={"landing-mobile-menu" + (mobileMenuOpen ? " is-open" : "")} aria-label="Mobile navigation" hidden={!mobileMenuOpen}>
+          <a href="#features" onClick={() => setMobileMenuOpen(false)}>{t("nav_features")}</a>
+          <a href="#how" onClick={() => setMobileMenuOpen(false)}>{t("nav_how")}</a>
+          <Link href="/login" onClick={() => setMobileMenuOpen(false)}>{t("nav_signin")}</Link>
+          <Link href="/register" className="landing-mobile-signup" onClick={() => setMobileMenuOpen(false)}>{t("nav_signup")}</Link>
+        </nav>
       </header>
 
       <section className="container landing-hero" style={{ padding: "72px 0 32px", position: "relative", zIndex: 1, textAlign: "center" }}>
