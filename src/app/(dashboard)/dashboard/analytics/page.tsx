@@ -28,13 +28,26 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    const controller = new AbortController();
     (async () => {
       setLoading(true);
-      const res = await fetch(`/api/analytics/overview?range=${range}`);
-      const json = await res.json();
-      if (json.ok) setData(json.data);
-      setLoading(false);
+      try {
+        const res = await fetch(`/api/analytics/overview?range=${range}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("analytics");
+        const json = await res.json();
+        if (json.ok) setData(json.data);
+      } catch (error) {
+        if (!(error instanceof Error && error.name === "AbortError")) {
+          console.error("Analytics could not be loaded", error);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
     })();
+    return () => controller.abort();
   }, [range]);
 
   const devices = (data?.devices ?? []).map((d) => ({
