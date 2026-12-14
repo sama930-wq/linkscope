@@ -22,23 +22,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isAdmin = (session?.user as any)?.role === "ADMIN";
 
   useEffect(() => {
-    let active = true;
-    fetch("/api/me")
-      .then((res) => res.ok ? res.json() : null)
-      .then((payload) => {
-        if (!active) return;
-        const color = payload?.data?.accentColor;
-        if (typeof color === "string" && /^#[0-9a-fA-F]{6}$/.test(color)) {
-          document.documentElement.style.setProperty("--accent-custom", color);
-        } else {
-          document.documentElement.style.removeProperty("--accent-custom");
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
+    // The settings page mirrors the validated accent into a tiny cookie.
+    // Read it locally instead of making an extra database request on every
+    // dashboard visit.
+    const entry = document.cookie.split("; ").find((part) => part.startsWith("ls-accent="));
+    const color = entry ? decodeURIComponent(entry.slice("ls-accent=".length)) : "";
+    if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+      document.documentElement.style.setProperty("--accent-custom", color);
+    } else {
       document.documentElement.style.removeProperty("--accent-custom");
-    };
+    }
+    return () => document.documentElement.style.removeProperty("--accent-custom");
   }, []);
   const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
