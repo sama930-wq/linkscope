@@ -81,11 +81,36 @@ export function ThemeToggle() {
   );
 }
 
+type LanguageTransitionDocument = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+};
+
 export function LangToggle() {
   const { lang, setLang, t } = useLanguage();
+
+  function toggleLanguage(event: React.MouseEvent<HTMLButtonElement>) {
+    const next = lang === "en" ? "ar" : "en";
+    const root = document.documentElement;
+    const rect = event.currentTarget.getBoundingClientRect();
+    root.style.setProperty("--ls-theme-origin-x", `${rect.left + rect.width / 2}px`);
+    root.style.setProperty("--ls-theme-origin-y", `${rect.top + rect.height / 2}px`);
+    const doc = document as LanguageTransitionDocument;
+    if (!doc.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLang(next);
+      root.style.removeProperty("--ls-theme-origin-x");
+      root.style.removeProperty("--ls-theme-origin-y");
+      return;
+    }
+    const transition = doc.startViewTransition(() => setLang(next));
+    transition.finished.finally(() => {
+      root.style.removeProperty("--ls-theme-origin-x");
+      root.style.removeProperty("--ls-theme-origin-y");
+    });
+  }
+
   return (
     <button
-      onClick={() => setLang(lang === "en" ? "ar" : "en")}
+      onClick={toggleLanguage}
       className="btn-ghost"
       style={{ height: 38, padding: "0 12px", borderRadius: 10, border: "1px solid var(--border)", fontSize: 13, fontWeight: 700, color: "var(--fg)" }}
       aria-label={t("toggle_language")}
