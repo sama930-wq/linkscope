@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { ok, fail } from "@/lib/api-response";
 import { checkLinkHealth } from "@/lib/link-health";
 
-export async function POST(req: NextRequest) {
+async function handler(req: NextRequest) {
   const authHeader = req.headers.get("authorization");
   const secret = process.env.CRON_SECRET;
   if (!secret || authHeader !== `Bearer ${secret}`) {
@@ -37,3 +37,8 @@ export async function POST(req: NextRequest) {
 
   return ok({ checked, totalStale: stale.length });
 }
+
+// Vercel Cron issues GET requests (with `Authorization: Bearer $CRON_SECRET`);
+// POST stays available for manual/external schedulers.
+export const GET = handler;
+export const POST = handler;

@@ -163,14 +163,27 @@ Recommended manual test checklist:
 - Analytics charts change after real clicks.
 - Admin can view users/links/reports; normal user cannot access admin.
 
-## Deployment (Vercel)
-1. Push repo to GitHub.
-2. Import project in Vercel.
-3. Provision Postgres (Vercel Postgres / Neon / Supabase).
-4. Set env vars from `.env.example`.
-5. Build command: `npm run build` (runs `prisma generate && next build`).
-6. Run migrations: `npx prisma migrate deploy`.
-7. Add Vercel Cron for health checks (POST `/api/cron/health-check` with `CRON_SECRET`).
+## Deployment (Vercel + Supabase)
+The production setup is fully Git-driven: push to `main` on GitHub and
+Vercel rebuilds/redeploys automatically, applying any pending Prisma
+migrations to Supabase during the build (`vercel.json` build command).
+
+1. **Supabase:** create a project, then take the connection strings from
+   Project Settings → Database:
+   - `DATABASE_URL` — transaction pooler (port `6543`, append `?pgbouncer=true&connection_limit=1`).
+   - `DIRECT_URL` — session pooler (port `5432`), used by migrations.
+2. **First-time schema + seed** (once, from your machine):
+   `npx prisma migrate deploy` then `npm run db:seed` against the Supabase URLs.
+3. **Vercel:** import the GitHub repo (`sama930-wq/linkscope`) so every push
+   to `main` auto-deploys. Set the env vars from `.env.example`
+   (`DATABASE_URL`, `DIRECT_URL`, `AUTH_SECRET`, `AUTH_URL`, `NEXTAUTH_URL`,
+   `NEXT_PUBLIC_APP_URL`, `APP_URL`, `VISITOR_HASH_SALT`, `CRON_SECRET`) for
+   Production (and Preview if you want previews to reach the same DB).
+4. **Build:** `vercel.json` runs `prisma migrate deploy && prisma generate && next build`,
+   so schema changes committed as Prisma migrations reach Supabase on deploy.
+5. **Health-check cron:** `vercel.json` schedules `GET /api/cron/health-check`
+   daily at 06:00 UTC; Vercel sends `Authorization: Bearer $CRON_SECRET`
+   automatically. `POST` works too for external schedulers.
 
 ## Team workflow
 - Work on feature branches, open PRs, meaningful commits.
