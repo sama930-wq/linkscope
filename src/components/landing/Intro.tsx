@@ -6,25 +6,21 @@ import { UiverseIntroLoader } from "@/components/landing/UiverseIntroLoader";
 type Phase = "playing" | "leaving" | "done";
 
 const WORD = "LinkScope";
-const PLAY_MS = 2600;
-const LEAVE_MS = 460;
-const TYPE_START_MS = 380;
-const TYPE_STEP_MS = 72;
+const PLAY_MS = 4400;
+const LEAVE_MS = 560;
 
 /**
  * Cinematic opening for the landing page.
  *
- * Plays on a genuine landing-page load or refresh for signed-out visitors.
- * It is deliberately skipped when the visitor simply comes back to the page
- * (browser back/forward), when they sign out, when they arrive from another
- * app page, or when they prefer reduced motion. It can always be replayed
- * from the footer via the `ls:replay-intro` window event.
+ * Plays on every genuine landing-page load or refresh for signed-out visitors.
+ * It is skipped for browser back/forward navigation, soft navigation from app
+ * pages, or when the visitor prefers reduced motion. It can be replayed from
+ * the footer via the `ls:replay-intro` window event.
  */
 export function Intro() {
   const { t, lang } = useLanguage();
   const [phase, setPhase] = useState<Phase>("playing");
   const [run, setRun] = useState(0);
-  const [typed, setTyped] = useState(0);
   const timers = useRef<number[]>([]);
 
   function clearTimers() {
@@ -35,9 +31,6 @@ export function Intro() {
   function finish() {
     setPhase("leaving");
     document.body.classList.remove("intro-lock");
-    // Remember that the visitor has seen the intro for this tab session.
-    // A refresh should not replay it; the footer replay action can reset it.
-    try { sessionStorage.setItem("ls-intro-seen", "1"); } catch {}
     timers.current.push(
       window.setTimeout(() => {
         document.documentElement.classList.add("intro-skip");
@@ -60,7 +53,6 @@ export function Intro() {
       document.documentElement.classList.remove("intro-skip");
       document.documentElement.classList.add("intro-run");
       document.body.classList.add("intro-lock");
-      setTyped(0);
       setPhase("playing");
       setRun((r) => r + 1);
       schedule();
@@ -129,24 +121,6 @@ export function Intro() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => {
-    if (phase !== "playing") return;
-
-    let index = 0;
-    let interval = 0;
-    const start = window.setTimeout(() => {
-      interval = window.setInterval(() => {
-        index += 1;
-        setTyped(index);
-        if (index >= WORD.length) window.clearInterval(interval);
-      }, TYPE_STEP_MS);
-    }, TYPE_START_MS);
-
-    return () => {
-      window.clearTimeout(start);
-      if (interval) window.clearInterval(interval);
-    };
-  }, [phase, run]);
 
   function skip() {
     clearTimers();
@@ -165,15 +139,6 @@ export function Intro() {
     >
       <div className="intro-inner">
         <UiverseIntroLoader />
-        <div className="intro-word" aria-hidden="true">
-          <span className="intro-type-wrap">
-            <span className="intro-type-ghost">{WORD}</span>
-            <span className="intro-type">
-              {WORD.slice(0, typed)}
-              <span className="intro-caret" />
-            </span>
-          </span>
-        </div>
         {lang === "ar" && <div className="intro-ar">لينك سكوب</div>}
         <div className="intro-bar">
           <i />
