@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/lib/language-context";
+import { UiverseIntroLoader } from "@/components/landing/UiverseIntroLoader";
 
 type Phase = "playing" | "leaving" | "done";
 
@@ -68,9 +69,6 @@ export function Intro() {
     window.addEventListener("ls:replay-intro", onReplay);
 
     const root = document.documentElement;
-
-    // Remove flags written by older builds so a stale cookie/session value
-    // can never keep the intro suppressed.
     let suppress = false;
     try {
       suppress = sessionStorage.getItem("ls-intro-suppress") === "1";
@@ -93,18 +91,13 @@ export function Intro() {
         ? new URL(document.referrer).pathname
         : "";
     } catch {}
-    // A reload keeps the original referrer, so ignore it then: refreshing the
-    // landing page after signing out is a genuine visit and should play.
     const cameFromAppPage =
       navType !== "reload" &&
       /^\/(login|register|forgot-password|dashboard|admin)/.test(referrerPath) &&
       referrerPath !== window.location.pathname;
-    // A soft navigation into "/" from another route is not a fresh visit.
     const softNavigationIntoLanding =
       initialPath !== "/" && window.location.pathname === "/";
 
-    // The inline <head> script flags genuine landing loads/refreshes. A soft
-    // navigation, a return from another page, or a sign-out stays quiet.
     const runFlag = (window as Window & { __lsIntroRun?: boolean }).__lsIntroRun;
     const allowedByDocument =
       root.classList.contains("intro-run") || runFlag === true;
@@ -171,12 +164,7 @@ export function Intro() {
       aria-label={t("intro_tagline")}
     >
       <div className="intro-inner">
-        <div className="intro-mark">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
-            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
-          </svg>
-        </div>
+        <UiverseIntroLoader />
         <div className="intro-word" aria-hidden="true">
           <span className="intro-type-wrap">
             <span className="intro-type-ghost">{WORD}</span>

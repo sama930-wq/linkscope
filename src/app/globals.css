@@ -253,16 +253,19 @@ body.intro-lock { overflow: hidden; }
 .intro-inner { display: flex; flex-direction: column; align-items: center; gap: 20px; position: relative; padding: 24px; max-width: min(100vw, 560px); text-align: center; }
 @media (max-width: 520px) {
   .intro-inner { gap: 16px; padding: 20px; }
+  .ls-uiverse-loader { transform:scale(.66); margin:-2px 0; }
+  .ls-uiverse-loader__glyph { width:48px; height:48px; }
   .intro-skip-btn { margin-top: 2px; min-height: 40px; }
 }
-.intro-mark {
-  width: 72px; height: 72px; border-radius: 20px; background: #dc2626;
-  display: grid; place-items: center; box-shadow: 0 22px 60px rgba(220,38,38,.45);
-  transform: scale(.55); opacity: 0;
-  animation: introMarkIn .6s .05s cubic-bezier(.22,1,.36,1) forwards;
-}
-.intro-mark svg { width: 38px; height: 38px; }
-.intro-mark svg path { stroke-dasharray: 90; stroke-dashoffset: 90; animation: introDraw .7s .22s ease forwards; }
+.ls-uiverse-loader { display:flex; align-items:center; justify-content:center; gap:7px; margin:.25em 0; transform:scale(.78); transform-origin:center; filter:drop-shadow(0 10px 22px rgba(220,38,38,.16)); }
+.ls-uiverse-loader__defs { position:absolute; }
+.ls-uiverse-loader__glyph { display:inline-block; width:54px; height:54px; overflow:visible; }
+.ls-uiverse-loader__dash { animation:lsLoaderDashArray 2s ease-in-out infinite,lsLoaderDashOffset 2s linear infinite; }
+.ls-uiverse-loader__spin { animation:lsLoaderSpinDashArray 2s ease-in-out infinite,lsLoaderSpin 8s ease-in-out infinite,lsLoaderDashOffset 2s linear infinite; transform-origin:center; }
+@keyframes lsLoaderDashArray { 0%{stroke-dasharray:0 1 359 0} 50%{stroke-dasharray:0 359 1 0} 100%{stroke-dasharray:359 1 0 0} }
+@keyframes lsLoaderSpinDashArray { 0%{stroke-dasharray:270 90} 50%{stroke-dasharray:0 360} 100%{stroke-dasharray:270 90} }
+@keyframes lsLoaderDashOffset { 0%{stroke-dashoffset:365} 100%{stroke-dashoffset:5} }
+@keyframes lsLoaderSpin { 0%{rotate:0deg} 12.5%,25%{rotate:270deg} 37.5%,50%{rotate:540deg} 62.5%,75%{rotate:810deg} 87.5%,100%{rotate:1080deg} }
 .intro-word { display: flex; justify-content: center; align-items: baseline; min-height: 1.15em; padding: 6px 4px; }
 .intro-type-wrap { display: inline-grid; direction: ltr; }
 .intro-type-ghost,
@@ -273,7 +276,7 @@ body.intro-lock { overflow: hidden; }
   line-height: 1.12;
   font-weight: 400;
   letter-spacing: 0;
-  color: #fff;
+  color: #ef4444;
   white-space: nowrap;
 }
 .intro-type-ghost { visibility: hidden; }
@@ -321,7 +324,7 @@ body.intro-lock { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .intro-overlay { animation: none; }
-  .intro-mark, .intro-mark svg path, .intro-ar, .intro-bar, .intro-bar i, .intro-tag, .intro-caret { animation: none; transform: none; opacity: 1; stroke-dashoffset: 0; }
+  .ls-uiverse-loader__dash, .ls-uiverse-loader__spin, .intro-ar, .intro-bar, .intro-bar i, .intro-tag, .intro-caret { animation: none; transform: none; opacity: 1; stroke-dashoffset: 0; }
   .intro-bar i { width: 100%; }
 }
 
@@ -359,3 +362,18 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
   to { opacity: 1; transform: translateY(0); }
 }
 @media(prefers-reduced-motion:reduce) { body.ui-mode-transition { animation:none; } }
+
+
+/* Animate UI-style theme reveal: the incoming theme wipes out from the toggle. */
+::view-transition-old(root) { animation:none; z-index:1; }
+::view-transition-new(root) {
+  z-index:2;
+  animation:lsThemeReveal .7s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes lsThemeReveal {
+  from { clip-path:circle(0 at var(--ls-theme-origin-x, 50vw) var(--ls-theme-origin-y, 50vh)); }
+  to { clip-path:circle(150vmax at var(--ls-theme-origin-x, 50vw) var(--ls-theme-origin-y, 50vh)); }
+}
+@media(prefers-reduced-motion:reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation:none!important; }
+}
