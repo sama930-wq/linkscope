@@ -19,6 +19,9 @@ function statusBadge(status: string, t: (k: string) => string) {
 
 const emptyForm = { originalUrl: "", title: "", notes: "", tags: "", collectionId: "", isFavorite: false };
 
+type LinksPageCache = { key: string; items: LinkItem[]; collections: Collection[] };
+let linksPageCache: LinksPageCache | null = null;
+
 export default function LinksPage() {
   const { t, dir, apiError, formatDateTime, formatNumber } = useLanguage();
   const [items, setItems] = useState<LinkItem[]>([]);
@@ -50,13 +53,37 @@ export default function LinksPage() {
       const [l, c] = await Promise.all([lRes.json(), cRes.json()]);
       if (l.ok) setItems(l.data.items || []);
       if (c.ok) setCollections(c.data || []);
+      if (l.ok && c.ok) {
+        linksPageCache = {
+          key: params.toString(),
+          items: l.data.items || [],
+          collections: c.data || [],
+        };
+      }
     } catch {
       setErr(t("error_generic"));
     } finally {
       setLoading(false);
     }
   }
-  useEffect(() => { load(); }, [status, collectionId, sort]); // eslint-disable-line
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (status) params.set("status", status);
+    if (collectionId) params.set("collectionId", collectionId);
+    if (sort) params.set("sort", sort);
+    const key = params.toString();
+
+    // Restore the last rendered list immediately on browser Back/client
+    // navigation. Mutations call load() and replace this cache with fresh data.
+    if (linksPageCache?.key === key) {
+      setItems(linksPageCache.items);
+      setCollections(linksPageCache.collections);
+      setLoading(false);
+      return;
+    }
+    load();
+  }, [status, collectionId, sort]); // eslint-disable-line
 
   function openCreate() { setEditing(null); setForm(emptyForm); setShowForm(true); setErr(null); }
   function openEdit(item: LinkItem) {
