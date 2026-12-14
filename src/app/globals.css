@@ -502,3 +502,23 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
     height:39.2px;
   }
 }
+
+
+/* Prevent the moon thumb from overshooting into the neighboring header control. */
+.ls-theme-switch input:checked + svg .ls-theme-switch__button {
+  transform:translate(28px,2.333px);
+}
+.landing-header-actions .landing-theme-toggle {
+  display:inline-flex;
+  align-items:center;
+  flex:0 0 auto;
+  margin-inline:3px;
+}
+.landing-header-actions .ls-theme-switch {
+  flex:0 0 69.667px;
+}
+@media(max-width:420px) {
+  .landing-header-actions .ls-theme-switch {
+    flex-basis:62px;
+  }
+}
