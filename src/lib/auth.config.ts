@@ -5,6 +5,13 @@ import type { NextAuthConfig } from "next-auth";
  * Used by the middleware and extended by `auth.ts` with the
  * Credentials provider, which needs Node.js APIs.
  */
+// JWT cookies must stay small. Profile avatars are stored as data URLs in the
+// database, so never copy those potentially large values into the auth cookie.
+function getCookieSafeImage(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 2048) return null;
+  return value.startsWith("https://") ? value : null;
+}
+
 export const authConfig = {
   pages: { signIn: "/login" },
   // Keep the user signed in for 30 days with Auth.js HttpOnly cookies.
@@ -17,11 +24,10 @@ export const authConfig = {
       if (user) {
         token.id = (user as { id: string }).id;
         token.role = (user as { role?: "USER" | "ADMIN" }).role ?? "USER";
-        token.image = (user as { image?: string | null }).image ?? null;
+        token.image = getCookieSafeImage((user as { image?: string | null }).image);
       }
-      // Profile edits (e.g. avatar) pushed via `update()` from the client.
+      // Keep avatar data URLs out of JWT cookies; the profile endpoint reads them from the database.
       if (trigger === "update" && session && typeof session === "object") {
-        if ("image" in session) token.image = (session as { image?: string | null }).image ?? null;
         if ("name" in session && typeof (session as { name?: unknown }).name === "string") {
           token.name = (session as { name: string }).name.slice(0, 60);
         }
