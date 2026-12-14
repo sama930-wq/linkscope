@@ -217,8 +217,11 @@ export function AnimatedBackground() {
     }
 
     resize();
-    if (reduceQuery.matches) draw(false, 0, performance.now());
-    else if (!document.hidden) start();
+    // Paint the first constellation frame immediately, underneath the intro.
+    // The animation loop can stay paused visually while the intro is covering
+    // the page, so the background is already ready when the overlay disappears.
+    draw(false, 0, performance.now());
+    if (!reduceQuery.matches && !document.hidden) start();
 
     const themeObserver = new MutationObserver(() => {
       dark = document.documentElement.classList.contains("dark");
