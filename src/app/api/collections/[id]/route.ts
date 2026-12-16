@@ -11,6 +11,19 @@ async function owned(id: string, userId: string) {
   return { error: null, col };
 }
 
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const { error, user } = await requireUser();
+  if (error) return error;
+  const { id } = await params;
+  const o = await owned(id, user.id);
+  if (o.error) return o.error;
+  const collection = await db.collection.findUnique({
+    where: { id },
+    include: { _count: { select: { links: true } } },
+  });
+  return ok(collection);
+}
+
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { error, user } = await requireUser();
   if (error) return error;
