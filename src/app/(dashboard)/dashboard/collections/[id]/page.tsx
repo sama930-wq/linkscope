@@ -189,7 +189,7 @@ export default function CollectionDetailsPage() {
               <tbody>{sortedItems.map(item => (
                 <tr key={item.id}>
                   <td style={{ minWidth: 180, fontWeight: 700, overflowWrap: "anywhere" }}>{item.title || `/r/${item.shortCode}`}</td>
-                  <td><a href={`/r/${item.shortCode}`} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", fontWeight: 700 }}>/r/{item.shortCode}</a></td>
+                  <td><a href={`/r/${item.shortCode}`} target="_blank" rel="noreferrer" onClick={() => { setItems(current => current.map(link => link.id === item.id ? { ...link, clickCount: link.clickCount + 1 } : link)); window.setTimeout(() => load(false), 1200); }} style={{ color: "var(--primary)", fontWeight: 700 }}>/r/{item.shortCode}</a></td>
                   <td>{formatNumber(item.clickCount)}</td>
                   <td><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button className="btn btn-secondary" onClick={() => editLink(item)}>{t("edit")}</button>
