@@ -23,6 +23,7 @@ export default function CollectionDetailsPage() {
   const [addingExisting, setAddingExisting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<"newest" | "oldest" | "most-clicks" | "least-clicks" | "title">("newest");
 
   const load = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
@@ -153,8 +154,7 @@ export default function CollectionDetailsPage() {
                 <label key={link.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10, cursor: "pointer" }}>
                   <input type="checkbox" checked={selectedIds.includes(link.id)} onChange={e => setSelectedIds(current => e.target.checked ? [...current, link.id] : current.filter(value => value !== link.id))} />
                   <span style={{ minWidth: 0 }}>
-                    <span style={{ display: "block", fontWeight: 700 }}>{link.title || link.originalUrl}</span>
-                    <span style={{ display: "block", color: "var(--muted)", fontSize: 12, overflowWrap: "anywhere" }}>{link.originalUrl}</span>
+                    <span style={{ display: "block", fontWeight: 700, overflowWrap: "anywhere" }}>{link.title || `/r/${link.shortCode}`}</span>
                   </span>
                 </label>
               ))}
@@ -167,25 +167,28 @@ export default function CollectionDetailsPage() {
       <section className="card" style={{ padding: 20 }}>
         <h2 style={{ margin: "0 0 14px", fontSize: 18, fontWeight: 800 }}>{t("add_new_link")}</h2>
         <form onSubmit={addLink} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-          <label className="label"><span>{t("original_url")}</span><input className="input" type="url" required value={url} onChange={e => setUrl(e.target.value)} placeholder="https://example.com" /></label>
+          <label className="label"><span>{dir === "rtl" ? "الرابط" : "Link"}</span><input className="input" type="url" required value={url} onChange={e => setUrl(e.target.value)} placeholder="https://example.com" /></label>
           <label className="label"><span>{t("title")}</span><input className="input" value={title} onChange={e => setTitle(e.target.value)} /></label>
           <div style={{ display: "flex", alignItems: "end" }}><button className="btn btn-primary" type="submit" disabled={saving}>{saving ? t("saving") : t("save")}</button></div>
         </form>
       </section>
 
       <section className="card" style={{ padding: 0, overflow: "hidden" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", padding: 16, borderBottom: "1px solid var(--border)" }}>
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 800 }}>{dir === "rtl" ? "ترتيب الروابط" : "Sort links"}</h2>
+          <select className="input" aria-label={dir === "rtl" ? "ترتيب الروابط" : "Sort links"} value={sortBy} onChange={e => setSortBy(e.target.value as typeof sortBy)} style={{ width: "auto", minWidth: 170 }}>
+            {Object.entries(sortLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
         {loading ? <div style={{ padding: 24, color: "var(--muted)" }}>{t("loading")}</div> : items.length === 0 ? (
           <div style={{ padding: 28, color: "var(--muted)", textAlign: "center" }}>{t("no_results")}</div>
         ) : (
           <div className="table-wrap" style={{ border: 0, borderRadius: 0 }}>
             <table>
               <thead><tr><th>{t("title")}</th><th>{t("short_link")}</th><th>{t("clicks")}</th><th>{t("actions")}</th></tr></thead>
-              <tbody>{items.map(item => (
+              <tbody>{sortedItems.map(item => (
                 <tr key={item.id}>
-                  <td style={{ minWidth: 180 }}>
-                    <div style={{ fontWeight: 700 }}>{item.title || item.originalUrl}</div>
-                    <a href={item.originalUrl} target="_blank" rel="noreferrer" style={{ color: "var(--muted)", fontSize: 12, wordBreak: "break-all" }}>{item.originalUrl}</a>
-                  </td>
+                  <td style={{ minWidth: 180, fontWeight: 700, overflowWrap: "anywhere" }}>{item.title || `/r/${item.shortCode}`}</td>
                   <td><a href={`/r/${item.shortCode}`} target="_blank" rel="noreferrer" style={{ color: "var(--primary)", fontWeight: 700 }}>/r/{item.shortCode}</a></td>
                   <td>{formatNumber(item.clickCount)}</td>
                   <td><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
