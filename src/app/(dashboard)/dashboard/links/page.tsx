@@ -226,7 +226,7 @@ export default function LinksPage() {
           </div>
           <form onSubmit={submit} style={{ display: "grid", gap: 14 }}>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
-              <label className="label"><span>{t("original_url")}</span><input className="input" required type="url" value={form.originalUrl} onChange={e=>setForm({...form, originalUrl:e.target.value})} placeholder="https://example.com" /></label>
+              <label className="label"><span>{dir === "rtl" ? "الرابط" : "Link"}</span><input className="input" required type="url" value={form.originalUrl} onChange={e=>setForm({...form, originalUrl:e.target.value})} placeholder="https://example.com" /></label>
               <label className="label"><span>{t("title")}</span><input className="input" value={form.title} onChange={e=>setForm({...form, title:e.target.value})} /></label>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 14 }}>
@@ -271,8 +271,7 @@ export default function LinksPage() {
                 {filtered.map((l) => (
                   <tr key={l.id}>
                     <td className="link-title-cell" style={{ minWidth: 260 }}>
-                      <div style={{ fontWeight: 700, marginBottom: 4 }}>{l.title || l.originalUrl}</div>
-                      <a href={l.originalUrl} target="_blank" rel="noreferrer" style={{ color: "var(--muted)", fontSize: 12, wordBreak: "break-all" }}>{l.originalUrl}</a>
+                      <div style={{ fontWeight: 700, marginBottom: 4, overflowWrap: "anywhere" }}>{l.title || `/r/${l.shortCode}`}</div>
                       <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
                         {l.collection && <span className="badge badge-gray">{l.collection.name}</span>}
                         {l.tags?.map(x => <span key={x.tag.id} className="badge badge-gray">#{x.tag.name}</span>)}
