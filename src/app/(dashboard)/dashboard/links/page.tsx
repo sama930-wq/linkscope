@@ -96,7 +96,16 @@ export default function LinksPage() {
       try {
         const res = await fetch(`/api/links?${params.toString()}`, { cache: "no-store" });
         const data = await res.json();
-        if (data.ok) {
+        // Give the redirect endpoint a moment to persist its click event
+        // before reading the latest count from the database.
+        await new Promise(resolve => setTimeout(resolve, 900));
+        const latestRes = await fetch(`/api/links?${params.toString()}`, { cache: "no-store" });
+        const latest = await latestRes.json();
+        if (latest.ok) {
+          const freshItems = latest.data.items || [];
+          setItems(freshItems);
+          linksPageCache = { key: params.toString(), items: freshItems, collections };
+        } else if (data.ok) {
           const freshItems = data.data.items || [];
           setItems(freshItems);
           linksPageCache = { key: params.toString(), items: freshItems, collections };
@@ -255,7 +264,13 @@ export default function LinksPage() {
                       </div>
                     </td>
                     <td style={{ whiteSpace: "nowrap" }}>
-                      <a href={`/r/${l.shortCode}`} target="_blank" rel="noreferrer" onClick={() => setItems(current => current.map(item => item.id === l.id ? { ...item, clickCount: item.clickCount + 1 } : item))} style={{ color: "var(--primary)", fontWeight: 700 }}>/r/{l.shortCode}</a>
+                      <a href={`/r/${l.shortCode}`} target="_blank" rel="noreferrer" onClick={() => {
+                        setItems(current => {
+                          const next = current.map(item => item.id === l.id ? { ...item, clickCount: item.clickCount + 1 } : item);
+                          if (linksPageCache) linksPageCache = { ...linksPageCache, items: next };
+                          return next;
+                        });
+                      }} style={{ color: "var(--primary)", fontWeight: 700 }}>/r/{l.shortCode}</a>
                     </td>
                     <td>{statusBadge(l.status, t)}</td>
                     <td style={{ fontWeight: 700 }}>{formatNumber(l.clickCount)}</td>
