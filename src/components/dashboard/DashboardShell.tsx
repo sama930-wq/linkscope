@@ -102,6 +102,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           return <Link key={item.href} href={item.href} className={active ? "active" : ""} data-glow>{t(item.key)}</Link>;
         })}
         {isAdmin && <Link href="/admin" className={pathname.startsWith("/admin") ? "active" : ""} data-glow>{t("admin")}</Link>}
+        <button type="button" onClick={handleSignOut} aria-label={t("sign_out")} title={t("sign_out")} style={{ border: 0, background: "transparent", color: "var(--danger)", fontSize: 11, fontWeight: 800, padding: "8px 6px", borderRadius: 10, minWidth: 56, whiteSpace: "nowrap" }}>{t("sign_out")}</button>
       </nav>
     </div>
   );

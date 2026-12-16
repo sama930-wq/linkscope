@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useLanguage } from "@/lib/language-context";
 
 type Col = { id: string; name: string; description?: string | null; color?: string | null; _count?: { links: number } };
@@ -61,16 +62,17 @@ export default function CollectionsPage() {
         {loading ? <div className="muted">{t("loading")}</div> : items.length === 0 ? <div className="card" style={{ padding: 24, color: "var(--muted)" }}>{t("no_collections")}</div> : items.map((c) => (
           <div key={c.id} className="card card-hover" style={{ padding: 20 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "start" }}>
-              <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
+              <Link href={`/dashboard/collections/${c.id}`} style={{ display: "flex", gap: 12, alignItems: "center", minWidth: 0, flex: 1 }}>
                 <span style={{ width: 12, height: 12, borderRadius: 999, background: c.color || "var(--primary)", flex: "0 0 auto" }} />
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 800, fontSize: 17 }}>{c.name}</div>
                   <div style={{ color: "var(--muted)", fontSize: 13, marginTop: 4 }}>{c._count?.links ?? 0} {t("links_count")}</div>
                 </div>
-              </div>
+              </Link>
               <button className="btn btn-danger" style={{ padding: "8px 10px" }} onClick={()=>remove(c.id)}>{t("delete")}</button>
             </div>
             {c.description && <p style={{ margin: "12px 0 0", color: "var(--muted)", lineHeight: 1.7, fontSize: 14 }}>{c.description}</p>}
+            <Link href={`/dashboard/collections/${c.id}`} style={{ display: "inline-flex", marginTop: 12, color: "var(--primary)", fontWeight: 700, fontSize: 13 }}>{t("open")} →</Link>
           </div>
         ))}
       </div>
