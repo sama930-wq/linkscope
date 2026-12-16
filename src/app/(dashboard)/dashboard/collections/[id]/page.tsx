@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { useLanguage } from "@/lib/language-context";
 
 type Collection = { id: string; name: string; description?: string | null; color?: string | null; _count?: { links: number } };
-type LinkItem = { id: string; originalUrl: string; shortCode: string; title?: string | null; clickCount: number; status: string; createdAt: string };
+type LinkItem = { id: string; originalUrl: string; shortCode: string; title?: string | null; clickCount: number; status: string; createdAt: string; collection?: { id: string; name: string } | null };
 
 export default function CollectionDetailsPage() {
   const params = useParams<{ id: string }>();
@@ -14,33 +14,46 @@ export default function CollectionDetailsPage() {
   const { t, dir, apiError, formatNumber } = useLanguage();
   const [collection, setCollection] = useState<Collection | null>(null);
   const [items, setItems] = useState<LinkItem[]>([]);
+  const [availableLinks, setAvailableLinks] = useState<LinkItem[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [addingExisting, setAddingExisting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const load = useCallback(async (showLoader = true) => {
+    if (showLoader) setLoading(true);
     try {
-      const [collectionRes, linksRes] = await Promise.all([
+      const [collectionRes, linksRes, allLinksRes] = await Promise.all([
         fetch(`/api/collections/${id}`, { cache: "no-store" }),
         fetch(`/api/links?collectionId=${id}&limit=50`, { cache: "no-store" }),
+        fetch("/api/links?limit=50", { cache: "no-store" }),
       ]);
-      const [collectionData, linksData] = await Promise.all([collectionRes.json(), linksRes.json()]);
+      const [collectionData, linksData, allLinksData] = await Promise.all([collectionRes.json(), linksRes.json(), allLinksRes.json()]);
       if (!collectionRes.ok || !collectionData.ok) throw new Error(apiError(collectionData));
       if (!linksRes.ok || !linksData.ok) throw new Error(apiError(linksData));
       setCollection(collectionData.data);
       setItems(linksData.data.items || []);
+      if (allLinksRes.ok && allLinksData.ok) {
+        setAvailableLinks((allLinksData.data.items || []).filter((link: LinkItem) => link.collection?.id !== id));
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : t("error_generic"));
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   }, [id, apiError, t]);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") load(false);
+    }, 3000);
+    return () => window.clearInterval(interval);
+  }, [load]);
 
   async function addLink(e: React.FormEvent) {
     e.preventDefault();
@@ -57,7 +70,7 @@ export default function CollectionDetailsPage() {
       setUrl("");
       setTitle("");
       setMessage(t("link_created"));
-      await load();
+      await load(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : t("error_generic"));
     } finally {
@@ -65,13 +78,40 @@ export default function CollectionDetailsPage() {
     }
   }
 
+  async function addSelectedLinks() {
+    if (!selectedIds.length) return;
+    setAddingExisting(true);
+    setError(null);
+    try {
+      const results = await Promise.all(selectedIds.map(linkId => fetch(`/api/links/${linkId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collectionId: id }),
+      })));
+      const failed = results.find(res => !res.ok);
+      if (failed) throw new Error("Some links could not be added. Please refresh and try again.");
+      setSelectedIds([]);
+      setMessage("Links added to this collection.");
+      await load(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t("error_generic"));
+    } finally {
+      setAddingExisting(false);
+    }
+  }
+
   async function removeLink(linkId: string) {
-    if (!confirm(t("confirm_delete"))) return;
-    const res = await fetch(`/api/links/${linkId}`, { method: "DELETE" });
+    if (!confirm("Remove this link from the collection? The saved link itself will not be deleted.")) return;
+    const res = await fetch(`/api/links/${linkId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ collectionId: null }),
+    });
     const data = await res.json();
     if (!res.ok) { setError(apiError(data)); return; }
     setItems(current => current.filter(item => item.id !== linkId));
     setCollection(current => current ? { ...current, _count: { links: Math.max(0, (current._count?.links ?? 1) - 1) } } : current);
+    await load(false);
   }
 
   async function editLink(item: LinkItem) {
@@ -96,11 +136,33 @@ export default function CollectionDetailsPage() {
           {collection?.description && <p style={{ margin: "6px 0 0", color: "var(--muted)" }}>{collection.description}</p>}
           <p style={{ margin: "6px 0 0", color: "var(--muted)", fontSize: 13 }}>{formatNumber(collection?._count?.links ?? items.length)} {t("links_count")}</p>
         </div>
-        <button className="btn btn-secondary" onClick={load}>{t("search")}</button>
+        <button className="btn btn-secondary" onClick={() => load()}>{t("search")}</button>
       </div>
 
       {message && <div className="card" style={{ padding: 12, color: "var(--primary)", fontWeight: 700 }}>{message}</div>}
       {error && <div className="card" style={{ padding: 12, color: "var(--danger)", fontWeight: 700 }}>{error}</div>}
+
+      <section className="card" style={{ padding: 20 }}>
+        <h2 style={{ margin: "0 0 14px", fontSize: 18, fontWeight: 800 }}>Add existing saved links</h2>
+        {availableLinks.length === 0 ? (
+          <p style={{ margin: 0, color: "var(--muted)" }}>No ungrouped links available. You can still create a new link below.</p>
+        ) : (
+          <div style={{ display: "grid", gap: 10 }}>
+            <div style={{ display: "grid", gap: 8, maxHeight: 240, overflowY: "auto" }}>
+              {availableLinks.map(link => (
+                <label key={link.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, border: "1px solid var(--border)", borderRadius: 10, cursor: "pointer" }}>
+                  <input type="checkbox" checked={selectedIds.includes(link.id)} onChange={e => setSelectedIds(current => e.target.checked ? [...current, link.id] : current.filter(value => value !== link.id))} />
+                  <span style={{ minWidth: 0 }}>
+                    <span style={{ display: "block", fontWeight: 700 }}>{link.title || link.originalUrl}</span>
+                    <span style={{ display: "block", color: "var(--muted)", fontSize: 12, overflowWrap: "anywhere" }}>{link.originalUrl}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <div><button className="btn btn-primary" type="button" disabled={!selectedIds.length || addingExisting} onClick={addSelectedLinks}>{addingExisting ? t("saving") : `Add selected links (${selectedIds.length})`}</button></div>
+          </div>
+        )}
+      </section>
 
       <section className="card" style={{ padding: 20 }}>
         <h2 style={{ margin: "0 0 14px", fontSize: 18, fontWeight: 800 }}>{t("add_new_link")}</h2>
@@ -128,7 +190,7 @@ export default function CollectionDetailsPage() {
                   <td>{formatNumber(item.clickCount)}</td>
                   <td><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <button className="btn btn-secondary" onClick={() => editLink(item)}>{t("edit")}</button>
-                    <button className="btn btn-danger" onClick={() => removeLink(item.id)}>{t("delete")}</button>
+                    <button className="btn btn-danger" onClick={() => removeLink(item.id)}>Remove from collection</button>
                   </div></td>
                 </tr>
               ))}</tbody>
