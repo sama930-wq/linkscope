@@ -112,9 +112,24 @@ export default function LinksPage() {
         }
       } catch {}
     };
+    // Keep click totals live even when a short link is opened in another tab
+    // or by another visitor. The server remains the source of truth.
+    const pollClicks = async () => {
+      if (document.visibilityState !== "visible") return;
+      try {
+        const res = await fetch(`/api/links?${params.toString()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) return;
+        const freshItems = data.data.items || [];
+        setItems(freshItems);
+        linksPageCache = { key: params.toString(), items: freshItems, collections };
+      } catch {}
+    };
+    const interval = window.setInterval(pollClicks, 3000);
     window.addEventListener("focus", refreshAfterReturn);
     document.addEventListener("visibilitychange", refreshAfterReturn);
     return () => {
+      window.clearInterval(interval);
       window.removeEventListener("focus", refreshAfterReturn);
       document.removeEventListener("visibilitychange", refreshAfterReturn);
     };
