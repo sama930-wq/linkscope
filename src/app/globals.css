@@ -792,3 +792,92 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
 
 /* Respect the physical viewport on phones, including devices with cutouts. */
 html, body { max-width: 100%; }
+
+
+/* Final mobile layout pass: preserve all dashboard data and avoid clipping. */
+@media (max-width: 900px) {
+  .app-main .hide-mobile,
+  .app-main .hide-xs,
+  .app-main .col-checked {
+    display: revert !important;
+    visibility: visible !important;
+  }
+  .app-main, .app-main > *, .app-main section, .app-main form,
+  .app-main .card, .app-main [style*="display: grid"],
+  .app-main [style*="display: flex"] {
+    min-width: 0 !important;
+    max-width: 100%;
+  }
+  .app-main [style*="minmax(320px"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .app-main .table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: auto;
+    touch-action: pan-x pan-y;
+  }
+  .app-main .table-wrap table {
+    width: max-content;
+    min-width: 760px;
+    table-layout: auto;
+  }
+  .app-main .table-wrap th, .app-main .table-wrap td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    vertical-align: middle;
+  }
+  .app-main .table-wrap td [style*="min-width"],
+  .app-main .table-wrap td [style*="minWidth"] { min-width: 0 !important; }
+  .app-main .recharts-responsive-container,
+  .app-main .recharts-wrapper {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .app-main input, .app-main select, .app-main textarea {
+    width: 100%;
+    min-width: 0;
+  }
+  .app-main button, .app-main a.btn { max-width: 100%; overflow-wrap: anywhere; }
+  .mobile-nav {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+    min-height: calc(62px + env(safe-area-inset-bottom));
+  }
+  .app-main { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+}
+@media (max-width: 640px) {
+  .app-main { padding-inline: 12px !important; }
+  .app-main .card { padding: 16px !important; }
+  .app-main .card[style*="padding: 0"] { padding: 0 !important; }
+  .app-main .table-wrap { border-radius: 12px; }
+  .app-main .table-wrap table { min-width: 760px; }
+  .app-main [style*="minmax(200px"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .app-main [style*="minmax(220px"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .app-main [style*="minmax(320px"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .app-main h1 { font-size: clamp(23px, 6vw, 30px) !important; }
+  .app-main .btn { white-space: normal; }
+  .app-shell header { gap: 8px !important; padding-inline: 12px !important; }
+  .app-shell header > div:first-child > div:last-child { display: none; }
+  .app-shell header > div:last-child { flex: 0 0 auto; gap: 6px !important; }
+  .app-shell header .ls-theme-switch { width: 58px; height: 37px; }
+}
+@media (max-width: 360px) {
+  .app-main { padding-inline: 9px !important; }
+  .app-main [style*="minmax(200px"] { grid-template-columns: minmax(0, 1fr) !important; }
+  .app-main .card { border-radius: 13px; }
+  .app-shell header { padding-inline: 9px !important; }
+  .mobile-nav { gap: 3px !important; padding-inline: 5px !important; }
+  .mobile-nav a, .mobile-nav button { padding-inline: 8px !important; font-size: 10px !important; }
+}
+html, body { max-width: 100%; }
