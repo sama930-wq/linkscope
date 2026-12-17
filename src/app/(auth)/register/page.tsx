@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";\nimport { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { LangToggle, ThemeToggle } from "@/components/ui/toggles";
@@ -33,7 +33,21 @@ export default function RegisterPage() {
         setError(code === "CONFLICT" ? t("email_in_use") : apiError(data, "registration_failed"));
         return;
       }
-      router.push("/login?registered=1");
+      // Replace the current authenticated session with the newly created account.
+      // This makes "create account" work even when the visitor was already signed in.
+      const session = await signIn("credentials", {
+        email: email.trim().toLowerCase(),
+        password,
+        redirect: false,
+      });
+      if (session?.error) {
+        setError(dir === "rtl"
+          ? "تم إنشاء الحساب، لكن تعذر تسجيل الدخول إليه تلقائيًا. سجّل الخروج ثم ادخل بالحساب الجديد."
+          : "Your account was created, but automatic sign-in failed. Sign out and sign in with the new account.");
+        return;
+      }
+      router.replace("/dashboard");
+      router.refresh();
     } catch {
       setError(t("registration_failed"));
     } finally {
