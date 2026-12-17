@@ -524,3 +524,126 @@ body.ui-mode-transition { animation: uiModeChange .28s ease both; }
     flex-basis:62px;
   }
 }
+
+
+/* ------------------------------------------------------------------ */
+/* Complete responsive layout: preserve desktop information on phones */
+/* ------------------------------------------------------------------ */
+.app-shell,
+.app-shell > div,
+.app-main,
+.app-main > *,
+.app-main .card,
+.app-main section,
+.app-main form {
+  min-width: 0;
+  max-width: 100%;
+}
+.app-main { width: 100%; }
+.table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+.table-wrap table { min-width: 720px; }
+.table-wrap th,
+.table-wrap td { white-space: normal; }
+.table-wrap td a { overflow-wrap: anywhere; }
+.app-main img,
+.app-main svg,
+.app-main canvas { max-width: 100%; }
+.app-main input,
+.app-main select,
+.app-main textarea { min-width: 0; max-width: 100%; }
+.app-main button,
+.app-main .btn { max-width: 100%; }
+.app-main [style*="grid-template-columns"] { min-width: 0; }
+
+@media (max-width: 900px) {
+  .app-shell { display: block !important; width: 100%; }
+  .app-shell > div { width: 100%; }
+  .desktop-sidebar { display: none !important; }
+  .mobile-nav {
+    display: flex;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    width: 100%;
+    min-height: 62px;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    gap: 5px;
+    justify-content: flex-start;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    z-index: 40;
+  }
+  .mobile-nav a,
+  .mobile-nav button {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    min-width: max-content;
+    min-height: 42px;
+    padding: 8px 11px !important;
+    white-space: nowrap;
+    font-size: 12px !important;
+  }
+  .app-main {
+    width: 100%;
+    max-width: none !important;
+    padding: 18px 16px calc(94px + env(safe-area-inset-bottom)) !important;
+  }
+  .app-shell header {
+    padding: 12px 16px !important;
+    min-height: 64px;
+  }
+  .app-shell header > div:first-child { min-width: 0; }
+  .app-shell header > div:first-child > div:last-child {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Do not discard desktop columns or metadata on mobile. Tables remain
+     complete and can be swiped horizontally when their full width is needed. */
+  .hide-mobile,
+  .hide-xs,
+  .col-checked { display: revert !important; }
+  .table-wrap table { min-width: 760px; }
+  .app-main { padding-inline: 12px !important; }
+  .app-main > div { gap: 14px !important; }
+  .app-main .card { border-radius: 16px; }
+  .app-main .card[style*="padding: 22px"],
+  .app-main .card[style*="padding: 24px"] { padding: 16px !important; }
+  .app-main h1 { font-size: clamp(23px, 6vw, 30px) !important; line-height: 1.25; }
+  .app-main h2 { line-height: 1.35; }
+  .app-main .links-filters { grid-template-columns: minmax(0, 1fr); }
+  .app-main .links-filters > :first-child { grid-column: auto; }
+  .app-main .preview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-main .avatar-editor { grid-template-columns: minmax(0, 1fr); }
+  .app-main .table-wrap th,
+  .app-main .table-wrap td { padding: 10px 12px; }
+  .app-main .table-wrap td > div[style*="minWidth"] { min-width: 0 !important; }
+  .app-main [style*="display: flex"] { max-width: 100%; }
+  .app-main .btn { white-space: normal; }
+  .mobile-nav { justify-content: flex-start; }
+}
+
+@media (max-width: 380px) {
+  .app-main { padding-inline: 10px !important; }
+  .app-shell header { padding-inline: 10px !important; gap: 8px !important; }
+  .app-shell header > div:first-child > div:last-child { display: none; }
+  .mobile-nav a,
+  .mobile-nav button { padding-inline: 9px !important; font-size: 11px !important; }
+  .app-main .preview-stats { gap: 8px; }
+  .app-main .preview-stats .card { padding: 12px !important; }
+}
