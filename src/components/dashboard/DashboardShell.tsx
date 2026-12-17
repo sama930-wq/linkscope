@@ -22,17 +22,40 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const isAdmin = (session?.user as any)?.role === "ADMIN";
 
   useEffect(() => {
-    // The settings page mirrors the validated accent into a tiny cookie.
-    // Read it locally instead of making an extra database request on every
-    // dashboard visit.
+    const root = document.documentElement;
+    const validColor = (value: unknown): value is string =>
+      typeof value === "string" && /^#[0-9a-fA-F]{6}$/.test(value);
+
+    // Paint the device cache immediately to avoid a flash, then always
+    // reconcile it with the signed-in account. Cookies/localStorage are
+    // device-scoped; the profile in the database is the cross-device source
+    // of truth for the user's accent preference.
     const entry = document.cookie.split("; ").find((part) => part.startsWith("ls-accent="));
-    const color = entry ? decodeURIComponent(entry.slice("ls-accent=".length)) : "";
-    if (/^#[0-9a-fA-F]{6}$/.test(color)) {
-      document.documentElement.style.setProperty("--accent-custom", color);
-    } else {
-      document.documentElement.style.removeProperty("--accent-custom");
-    }
-    return () => { document.documentElement.style.removeProperty("--accent-custom"); };
+    let cached = "";
+    try { cached = entry ? decodeURIComponent(entry.slice("ls-accent=".length)) : ""; } catch {}
+    if (validColor(cached)) root.style.setProperty("--accent-custom", cached);
+
+    let active = true;
+    const syncAccountAppearance = async () => {
+      try {
+        const response = await fetch("/api/me", { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) return;
+        const payload = await response.json();
+        if (!active || !payload?.ok) return;
+        const accountColor = validColor(payload.data?.accentColor) ? payload.data.accentColor : null;
+        if (accountColor) {
+          root.style.setProperty("--accent-custom", accountColor);
+          document.cookie = `ls-accent=${encodeURIComponent(accountColor)}; path=/; max-age=31536000; samesite=lax`;
+        } else {
+          root.style.removeProperty("--accent-custom");
+          document.cookie = "ls-accent=; path=/; max-age=0; samesite=lax";
+        }
+      } catch {
+        // Keep the cached value if the profile endpoint is temporarily offline.
+      }
+    };
+    void syncAccountAppearance();
+    return () => { active = false; };
   }, []);
   const isActive = (href: string) => (href === "/dashboard" ? pathname === "/dashboard" : pathname.startsWith(href));
 
