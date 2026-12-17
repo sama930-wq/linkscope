@@ -7,7 +7,8 @@ const { auth } = NextAuth(authConfig);
 export default auth((req) => {
   const { pathname } = req.nextUrl;
   const isAuth = !!req.auth;
-  // Registration must remain reachable while signed in so a user can create and switch to another account.\n  const isAuthPage = ["/login", "/forgot-password"].some((p) => pathname.startsWith(p));
+  // Registration must remain reachable while signed in so a user can create and switch to another account.
+  const isAuthPage = ["/login", "/forgot-password"].some((p) => pathname.startsWith(p));
   const isProtected = pathname.startsWith("/dashboard") || pathname.startsWith("/admin");
 
   if (isProtected && !isAuth) {
