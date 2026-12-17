@@ -96,7 +96,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <main className="app-main" style={{ padding: 24, maxWidth: 1400 }}>{children}</main>
       </div>
 
-      <nav className="mobile-nav">
+      <nav className="mobile-nav" aria-label={t("workspace")}>
         {navItems.map((item) => {
           const active = isActive(item.href);
           return <Link key={item.href} href={item.href} className={active ? "active" : ""} data-glow>{t(item.key)}</Link>;
