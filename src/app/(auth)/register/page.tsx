@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";\nimport { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { LangToggle, ThemeToggle } from "@/components/ui/toggles";
