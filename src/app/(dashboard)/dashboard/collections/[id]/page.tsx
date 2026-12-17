@@ -25,6 +25,38 @@ export default function CollectionDetailsPage() {
   const [message, setMessage] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "most-clicks" | "least-clicks" | "title">("newest");
 
+  const sortLabels: Record<typeof sortBy, string> = dir === "rtl"
+    ? {
+        newest: "الأحدث",
+        oldest: "الأقدم",
+        "most-clicks": "الأكثر نقرًا",
+        "least-clicks": "الأقل نقرًا",
+        title: "الاسم أبجديًا",
+      }
+    : {
+        newest: "Newest",
+        oldest: "Oldest",
+        "most-clicks": "Most clicks",
+        "least-clicks": "Fewest clicks",
+        title: "Name (A–Z)",
+      };
+
+  const sortedItems = [...items].sort((a, b) => {
+    switch (sortBy) {
+      case "oldest":
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      case "most-clicks":
+        return b.clickCount - a.clickCount;
+      case "least-clicks":
+        return a.clickCount - b.clickCount;
+      case "title":
+        return (a.title || a.shortCode).localeCompare(b.title || b.shortCode);
+      case "newest":
+      default:
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    }
+  });
+
   const load = useCallback(async (showLoader = true) => {
     if (showLoader) setLoading(true);
     try {
