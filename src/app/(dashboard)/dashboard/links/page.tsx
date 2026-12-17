@@ -116,6 +116,11 @@ export default function LinksPage() {
     // or by another visitor. The server remains the source of truth.
     const pollClicks = async () => {
       if (document.visibilityState !== "visible") return;
+      const params = new URLSearchParams();
+      if (q) params.set("q", q);
+      if (status) params.set("status", status);
+      if (collectionId) params.set("collectionId", collectionId);
+      if (sort) params.set("sort", sort);
       try {
         const res = await fetch(`/api/links?${params.toString()}`, { cache: "no-store" });
         const data = await res.json();
