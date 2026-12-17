@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Great_Vibes,
   IBM_Plex_Sans_Arabic,
@@ -38,7 +38,7 @@ const reemKufi = Reem_Kufi({
   display: "swap",
 });
 
-export async function generateMetadata(): Promise<Metadata> {
+export const viewport: Viewport = {\n  width: "device-width",\n  initialScale: 1,\n  viewportFit: "cover",\n};\n\nexport async function generateMetadata(): Promise<Metadata> {
   const lang = await getRequestLang();
   if (lang === "ar") {
     return {
